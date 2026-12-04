@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.bef62ef0.css",
-    "main.js": "/static/js/main.84233566.js",
+    "main.css": "/static/css/main.01554c38.css",
+    "main.js": "/static/js/main.97492319.js",
     "static/js/57.a04b1829.chunk.js": "/static/js/57.a04b1829.chunk.js",
     "static/js/288.f61bd2c5.chunk.js": "/static/js/288.f61bd2c5.chunk.js",
     "static/js/257.7d1a44bf.chunk.js": "/static/js/257.7d1a44bf.chunk.js",
@@ -11,7 +11,7 @@
     "static/js/498.9eeb8766.chunk.js": "/static/js/498.9eeb8766.chunk.js",
     "static/js/760.af0888e9.chunk.js": "/static/js/760.af0888e9.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
-    "static/js/832.154894c9.chunk.js": "/static/js/832.154894c9.chunk.js",
+    "static/js/832.29369a5e.chunk.js": "/static/js/832.29369a5e.chunk.js",
     "static/js/394.8ea894cb.chunk.js": "/static/js/394.8ea894cb.chunk.js",
     "static/media/jungle-960.webp": "/static/media/jungle-960.ed097e7db2ef5153c4ff.webp",
     "static/media/yolo26-960.webp": "/static/media/yolo26-960.16d03e8f578cc8ff841d.webp",
@@ -37,7 +37,7 @@
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.bef62ef0.css",
-    "static/js/main.84233566.js"
+    "static/css/main.01554c38.css",
+    "static/js/main.97492319.js"
   ]
 }
