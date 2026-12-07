@@ -7,6 +7,7 @@ export const LINKEDIN = "https://fr.linkedin.com/in/zineddine-bouhadjira";
 
 export const PROJECTS: { id: string; title: string; cat: string }[] = [
   { id: "nvidia", title: "NVIDIA Nemotron Fine-tuning – Kaggle Competition", cat: "LLM" },
+  { id: "credit-scoring", title: "Explainable Credit Scoring", cat: "ML" },
   { id: "motion", title: "Motion Detection, Estimation and Tracking on Images", cat: "Vision" },
   { id: "yolo26", title: "YOLO26 – Pothole and Crack Detection on Roads", cat: "Vision" },
   { id: "labor-code", title: "Retrieval-Augmented Generation System for French Labor Code", cat: "LLM" },

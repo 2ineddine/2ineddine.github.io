@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/static/css/main.01554c38.css",
-    "main.js": "/static/js/main.97492319.js",
-    "static/js/57.a04b1829.chunk.js": "/static/js/57.a04b1829.chunk.js",
+    "main.css": "/static/css/main.2a94cd50.css",
+    "main.js": "/static/js/main.84061ad3.js",
+    "static/js/426.cf68bd20.chunk.js": "/static/js/426.cf68bd20.chunk.js",
     "static/js/288.f61bd2c5.chunk.js": "/static/js/288.f61bd2c5.chunk.js",
     "static/js/257.7d1a44bf.chunk.js": "/static/js/257.7d1a44bf.chunk.js",
-    "static/js/81.0453a14c.chunk.js": "/static/js/81.0453a14c.chunk.js",
+    "static/js/938.eb8517ec.chunk.js": "/static/js/938.eb8517ec.chunk.js",
     "static/js/269.8ca31728.chunk.js": "/static/js/269.8ca31728.chunk.js",
-    "static/js/765.7cf8845e.chunk.js": "/static/js/765.7cf8845e.chunk.js",
+    "static/js/270.d803c06b.chunk.js": "/static/js/270.d803c06b.chunk.js",
     "static/js/498.9eeb8766.chunk.js": "/static/js/498.9eeb8766.chunk.js",
     "static/js/760.af0888e9.chunk.js": "/static/js/760.af0888e9.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
@@ -22,9 +22,11 @@
     "static/media/nvidia-960.webp": "/static/media/nvidia-960.b524c240865b8a464749.webp",
     "static/media/sources-separation-640.webp": "/static/media/sources-separation-640.548956394295f9d54016.webp",
     "static/media/detection-640.webp": "/static/media/detection-640.e6d069cd98a5a57fca3e.webp",
+    "static/media/credit-scoring-960.webp": "/static/media/credit-scoring-960.bfd97d33852af1509414.webp",
     "static/media/labor-code-960.webp": "/static/media/labor-code-960.7284a0e578d2f8199937.webp",
     "static/media/nvidia-640.webp": "/static/media/nvidia-640.6c481e7a29f1d4b6bbe7.webp",
     "static/media/txttospeech-960.webp": "/static/media/txttospeech-960.63c39861aa2dece84ea4.webp",
+    "static/media/credit-scoring-640.webp": "/static/media/credit-scoring-640.83dda45bca21d2571315.webp",
     "static/media/labor-code-640.webp": "/static/media/labor-code-640.eec13a6b4a3f3ceabd41.webp",
     "static/media/txttospeech-640.webp": "/static/media/txttospeech-640.dcbdf26a3939f8374320.webp",
     "static/media/sorbonne-logo.webp": "/static/media/sorbonne-logo.de2ff7ae4580ef91025e.webp",
@@ -37,7 +39,7 @@
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.01554c38.css",
-    "static/js/main.97492319.js"
+    "static/css/main.2a94cd50.css",
+    "static/js/main.84061ad3.js"
   ]
 }

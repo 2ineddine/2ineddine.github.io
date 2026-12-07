@@ -74,7 +74,8 @@
 .main-container .pj-filters button.on { color: var(--on-accent); }
 .projects-grid[data-filter='vision'] .project:not([data-cat='vision']),
 .projects-grid[data-filter='audio'] .project:not([data-cat='audio']),
-.projects-grid[data-filter='llm'] .project:not([data-cat='llm']) { display: none; }
+.projects-grid[data-filter='llm'] .project:not([data-cat='llm']),
+.projects-grid[data-filter='ml'] .project:not([data-cat='ml']) { display: none; }
 
 /* ---------- Card spotlight ---------- */
 .project-featured-shell, .certification-card, .jr-card, .gx-panel, .language-card { position: relative; }

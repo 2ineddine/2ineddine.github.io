@@ -10,7 +10,7 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
     const hint = isFrench
         ? (touch ? 'toucher pour afficher les détails' : 'cliquer pour afficher les détails')
         : (touch ? 'tap to show more details' : 'click to show more details');
-    const [filter, setFilter] = useState<'all' | 'vision' | 'audio' | 'llm'>('all');
+    const [filter, setFilter] = useState<'all' | 'vision' | 'audio' | 'llm' | 'ml'>('all');
 
     // Other sections (e.g. the tech ticker) can open a specific project.
     useEffect(() => {
@@ -25,8 +25,9 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
         return () => window.removeEventListener('project-focus', onFocus);
     }, []);
 
-    const filters: ['all' | 'vision' | 'audio' | 'llm', string][] = [
+    const filters: ['all' | 'vision' | 'audio' | 'llm' | 'ml', string][] = [
         ['all', isFrench ? 'Tous' : 'All'],
+        ['ml', isFrench ? 'ML' : 'ML'],
         ['vision', isFrench ? 'Vision' : 'Vision'],
         ['audio', 'Audio'],
         ['llm', 'LLM'],
@@ -39,6 +40,7 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
     const isYolo26Open = activeProject === "yolo26";
     const isJungleOpen = activeProject === "jungle";
     const isNvidiaOpen = activeProject === "nvidia";
+    const isCreditScoringOpen = activeProject === "credit-scoring";
 
     return(
     <div className="projects-container">
@@ -99,6 +101,58 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
                                 rel="noreferrer"
                             >
                                 {isFrench ? 'Dépôt GitHub' : 'GitHub Repository'}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article id="project-credit-scoring" data-cat="ml" className={`project project-featured ${isCreditScoringOpen ? "is-open" : ""}`}>
+                <div className="project-featured-shell">
+                    <button
+                        type="button"
+                        className="project-image-button"
+                        onClick={() => setActiveProject(isCreditScoringOpen ? null : "credit-scoring")}
+                        aria-expanded={isCreditScoringOpen}
+                        aria-controls="credit-scoring-details"
+                    >
+                        <img
+                            loading="lazy"
+                            decoding="async"
+                            src={covers.creditScoring.src}
+                            srcSet={covers.creditScoring.srcSet}
+                            sizes="(max-width: 900px) min(84vw, 440px), 563px"
+                            width={covers.creditScoring.width}
+                            height={covers.creditScoring.height}
+                            className="zoom project-featured-image"
+                            alt="Explainable credit scoring reasons and model comparison chart"
+                        />
+                        <span className="project-image-hint">{hint}</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="project-featured-title-button"
+                        onClick={() => setActiveProject(isCreditScoringOpen ? null : "credit-scoring")}
+                        aria-expanded={isCreditScoringOpen}
+                        aria-controls="credit-scoring-details"
+                    >
+                        <h2 className="project-featured-title">
+                            Explainable Credit Scoring
+                        </h2>
+                    </button>
+                    <div className="project-details" id="credit-scoring-details">
+                        <p>
+                            Explainable credit-scoring pipeline on Kaggle Home Credit data: builds a points scorecard and compares LightGBM, XGBoost, CatBoost, TabM, EBM and a blend, with SHAP reason codes, calibration checks and bank-style metrics (AUC, Gini, KS).
+                        </p>
+                        <div className="project-actions">
+                            <a
+                                className="project-action"
+                                href="https://github.com/2ineddine/Explainable-credit-scoring"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                GitHub Repository
                             </a>
                         </div>
                     </div>
