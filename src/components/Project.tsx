@@ -41,6 +41,7 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
     const isJungleOpen = activeProject === "jungle";
     const isNvidiaOpen = activeProject === "nvidia";
     const isCreditScoringOpen = activeProject === "credit-scoring";
+    const isMotorInsuranceOpen = activeProject === "motor-insurance";
 
     return(
     <div className="projects-container">
@@ -153,6 +154,60 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
                                 rel="noreferrer"
                             >
                                 GitHub Repository
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article id="project-motor-insurance" data-cat="ml" className={`project project-featured ${isMotorInsuranceOpen ? "is-open" : ""}`}>
+                <div className="project-featured-shell">
+                    <button
+                        type="button"
+                        className="project-image-button"
+                        onClick={() => setActiveProject(isMotorInsuranceOpen ? null : "motor-insurance")}
+                        aria-expanded={isMotorInsuranceOpen}
+                        aria-controls="motor-insurance-details"
+                    >
+                        <img
+                            loading="lazy"
+                            decoding="async"
+                            src={covers.motorInsurance.src}
+                            srcSet={covers.motorInsurance.srcSet}
+                            sizes="(max-width: 900px) min(84vw, 440px), 563px"
+                            width={covers.motorInsurance.width}
+                            height={covers.motorInsurance.height}
+                            className="zoom project-featured-image"
+                            alt="Lift chart comparing GLM and GBM predicted vs actual claim cost by decile"
+                        />
+                        <span className="project-image-hint">{hint}</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="project-featured-title-button"
+                        onClick={() => setActiveProject(isMotorInsuranceOpen ? null : "motor-insurance")}
+                        aria-expanded={isMotorInsuranceOpen}
+                        aria-controls="motor-insurance-details"
+                    >
+                        <h2 className="project-featured-title">
+                            {isFrench ? 'Tarification automobile' : 'Motor Insurance Pricing'}
+                        </h2>
+                    </button>
+                    <div className="project-details" id="motor-insurance-details">
+                        <p>
+                            {isFrench
+                                ? 'Tarification automobile sur 678 000 contrats français (freMTPL2) : GLM de Poisson pour la fréquence et GLM Gamma pour la sévérité avec écrêtement des sinistres graves, modèles Tweedie et un challenger LightGBM, comparés par Gini, courbes de lift et bootstrap. Une seule interaction âge × bonus-malus permet au GLM d’égaler le GBM. Explications SHAP et étude d’impact tarifaire.'
+                                : 'Motor insurance pricing on 678k French policies (freMTPL2): Poisson frequency and Gamma severity GLMs with large-claim capping, Tweedie models and a LightGBM challenger, compared by Gini, lift and bootstrap. One age × bonus-malus interaction lets the GLM match the GBM. SHAP explanations and a tariff impact study.'}
+                        </p>
+                        <div className="project-actions">
+                            <a
+                                className="project-action"
+                                href="https://github.com/2ineddine/motor-insurance-pricing"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                {isFrench ? 'Dépôt GitHub' : 'GitHub Repository'}
                             </a>
                         </div>
                     </div>

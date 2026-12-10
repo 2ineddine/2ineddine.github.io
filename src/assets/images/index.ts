@@ -20,6 +20,9 @@ import jungle_960 from './jungle-960.webp';
 // Project-specific explainability graphic pulled from the project's public GitHub repository.
 import credit_scoring_640 from './credit-scoring-640.webp';
 import credit_scoring_960 from './credit-scoring-960.webp';
+// Lift chart from the project's public GitHub repository (report/generated/lift.png).
+import motor_insurance_640 from './motor-insurance-640.webp';
+import motor_insurance_960 from './motor-insurance-960.webp';
 import orange_logo from './orange-logo.webp';
 import sorbonne_logo from './sorbonne-logo.webp';
 import lyon1_logo from './lyon1-logo.webp';
@@ -41,6 +44,7 @@ export const covers = {
   matcha: cover(txttospeech_640, txttospeech_960, 960, 640),
   jungle: cover(jungle_640, jungle_960, 960, 540),
   creditScoring: cover(credit_scoring_640, credit_scoring_960, 960, 544),
+  motorInsurance: cover(motor_insurance_640, motor_insurance_960, 960, 544),
 };
 
 export type Logo = { src: string; width: number; height: number };
