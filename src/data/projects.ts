@@ -3,14 +3,13 @@
  * Order and category come from PROJECTS in site.ts; TypeScript refuses to build if a project there has no entry here.
  * Figures are taken from each project's GitHub README / notebook.
  */
-import type { covers } from "../assets/images";
 import { PROJECTS } from "./site";
 
 type T = { en: string; fr: string };
 export type ProjectId = (typeof PROJECTS)[number]["id"];
 
 export interface ProjectContent {
-  cover: keyof typeof covers;
+  /** describes the generated cover (ProjectCover) */
   alt: string;
   title: T;
   text: T;
@@ -25,8 +24,7 @@ const REPO: T = { en: "GitHub Repository", fr: "Dépôt GitHub" };
 
 export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   nvidia: {
-    cover: "nvidia",
-    alt: "NVIDIA Nemotron fine-tuning project preview",
+    alt: "Causal attention map and a validation loss curve falling from 0.46 to 0.19",
     title: { en: "NVIDIA Nemotron Fine-tuning – Kaggle Competition", fr: "Fine-tuning de NVIDIA Nemotron – compétition Kaggle" },
     text: {
       en: "LoRA fine-tuning of NVIDIA’s Nemotron-3-Nano-30B, a mixture-of-experts model with 3B active parameters, for a Kaggle reasoning competition with over 17,000 participants. The pipeline masks the prompt so the model learns only from answers, enforces the \\boxed{} answer format the grader reads, and trains in bf16 with gradient checkpointing and a cosine schedule. Served with vLLM; validation loss fell from 0.46 to 0.19.",
@@ -38,8 +36,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   "credit-scoring": {
-    cover: "creditScoring",
-    alt: "Explainable credit scoring reasons and model comparison chart",
+    alt: "ROC curves of the blend (AUC 0.796) and the scorecard (AUC 0.752)",
     title: { en: "Explainable Credit Scoring", fr: "Scoring crédit explicable" },
     text: {
       en: "Loan-default prediction on Kaggle’s Home Credit data, set up the way a bank’s risk team works: a points scorecard a credit officer can read, challenged by LightGBM, XGBoost, CatBoost, TabM, an Explainable Boosting Machine and a blend. The blend reaches 0.796 AUC, 8.9 Gini points above the scorecard; every model stays calibrated, and each refusal comes with its four main reasons, read from SHAP values.",
@@ -51,8 +48,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   "motor-insurance": {
-    cover: "motorInsurance",
-    alt: "Lift chart comparing GLM and GBM predicted vs actual claim cost by decile",
+    alt: "Concentration curve with a Gini of 0.359 and a lift chart of predicted against actual claims by decile",
     title: { en: "Motor Insurance Pricing", fr: "Tarification automobile" },
     text: {
       en: "Motor pricing on 678k French policies (freMTPL2): Poisson frequency and Gamma severity GLMs with large claims capped at €50k, Tweedie models and a LightGBM challenger, compared by Gini, lift and bootstrap. One driver age × bonus-malus interaction, found by the GBM, lets the GLM match it on pure premium while staying a table of relativities. SHAP explanations and a tariff impact study close the loop.",
@@ -64,8 +60,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   motion: {
-    cover: "motion",
-    alt: "Motion Detection Estimation and Tracking on Images preview",
+    alt: "Optical flow field around a moving object, tracked with a Kalman filter",
     title: { en: "Motion Detection, Estimation and Tracking on Images", fr: "Détection, estimation et suivi du mouvement dans les images" },
     text: {
       en: "MATLAB toolkit covering the three classic motion-analysis tasks on image sequences. Detection: frame differencing, Elgammal’s kernel-density background and PCA eigen-backgrounds. Estimation: full-search and four-step block matching, Lucas-Kanade, Horn-Schunck and Bruhn’s combined local-global optical flow. Tracking: a colour-histogram particle filter and Kalman-based ellipse tracking, with flow visualisation and accuracy metrics.",
@@ -77,8 +72,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   yolo26: {
-    cover: "yolo26",
-    alt: "YOLO26 pothole and crack detection preview",
+    alt: "Road in perspective with pothole and crack detection boxes",
     title: { en: "YOLO26 – Pothole and Crack Detection on Roads", fr: "YOLO26 – détection de nids-de-poule et de fissures" },
     text: {
       en: "Road-damage detection with YOLO26n, a 2.5M-parameter nano model. I unified four public datasets (RDD2022, SVRDD, UDTIRI and an Italian road set) into consistent pothole and crack labels, then designed the cleaning, merging and augmentation pipeline for the ~80,000-image training set, reaching 72.1% mAP@0.5.",
@@ -90,8 +84,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   "labor-code": {
-    cover: "laborCode",
-    alt: "Retrieval-Augmented Generation System for French Labor Code preview",
+    alt: "Embedding space where a query is linked to its five nearest articles",
     title: { en: "Retrieval-Augmented Generation System for French Labor Code", fr: "Système RAG pour le Code du travail" },
     text: {
       en: "Question answering over the French Labour Code. Articles are extracted from the official PDF, embedded with all-mpnet-base-v2, stored in PostgreSQL with pgvector and searched with FAISS; the five closest articles ground the answer of a Llama 3.2 model, so each reply rests on the text of the law itself. Live demo on Hugging Face Spaces.",
@@ -106,8 +99,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   "source-separation": {
-    cover: "sourceSeparation",
-    alt: "Singing voice separation with Deep U-Net preview",
+    alt: "Spectrogram of a music mixture and of the separated singing voice",
     title: { en: "Singing Voice Separation with Deep U-Net", fr: "Séparation de la voix chantée par U-Net profond" },
     text: {
       en: "Deep U-Net source separation that isolates the singing voice from the accompaniment in music recordings, built for clean vocal reconstruction and robust separation from one song to the next.",
@@ -119,8 +111,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   matcha: {
-    cover: "matcha",
-    alt: "Matcha-TTS Implementation Analysis preview",
+    alt: "Straight flow-matching paths from Gaussian noise to speech frames",
     title: { en: "Matcha-TTS Implementation Analysis", fr: "Matcha-TTS : réimplémentation et analyse" },
     text: {
       en: "Team re-implementation of the Matcha-TTS text-to-speech model in PyTorch: a RoPE Transformer text encoder with monotonic alignment search, and a 1D U-Net decoder with SnakeBeta activations trained by optimal-transport conditional flow matching. On LJ Speech, a listening test with 31 people gave a MOS of 3.86, level with the paper’s 3.84, at a real-time factor of 0.019 on GPU.",
@@ -132,8 +123,7 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   },
 
   jungle: {
-    cover: "jungle",
-    alt: "Forest acoustic learning preview",
+    alt: "Spectrogram of a forest soundscape with bird calls and insect bands",
     title: { en: "Self-Supervised Acoustic Representation Learning for Forest Soundscapes", fr: "Apprentissage auto-supervisé de représentations acoustiques de la forêt" },
     text: {
       en: "Self-supervised training of a DINO ViT-B/8 on more than 2,000 hours of Amazon rainforest soundscapes, in collaboration with IRCAM and the French National Museum of Natural History (MNHN). The learnt embeddings power similarity search and the unsupervised discovery of acoustic events across the recordings.",

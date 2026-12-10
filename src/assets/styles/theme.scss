@@ -2,11 +2,12 @@
    Zama-inspired theme — PP Telegraf, yellow on ink / cream
    Loaded last so it overrides the per-component styles.
    ============================================================ */
-/* @font-face for PP Telegraf (WOFF2, preloaded) is declared inline in public/index.html */
+/* @font-face for Geist / Geist Mono (WOFF2, preloaded, SIL Open Font License) is declared inline in public/index.html */
 
 :root {
-  --font-body: 'PP Telegraf', 'Helvetica Neue', Arial, sans-serif;
-  --font-heading: 'PP Telegraf', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 10px;
 }
 

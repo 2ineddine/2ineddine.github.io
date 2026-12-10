@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { covers } from '../assets/images';
+import ProjectCover from './ProjectCover';
 import { isTouch, PROJECTS } from '../data/site';
 import { PROJECT_CONTENT } from '../data/projects';
 import '../assets/styles/Project.scss';
@@ -50,7 +50,6 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
         <div className="projects-grid" data-filter={filter}>
             {PROJECTS.map(({ id, cat }, i) => {
                 const p = PROJECT_CONTENT[id];
-                const cover = covers[p.cover];
                 const isOpen = activeProject === id;
                 const toggle = () => setActiveProject(isOpen ? null : id);
                 const detailsId = `${id}-details`;
@@ -58,29 +57,19 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
                     <article key={id} id={`project-${id}`} data-cat={cat.toLowerCase()} className={`project project-featured ${isOpen ? "is-open" : ""}`}>
                         <div className="project-featured-shell">
                             <button type="button" className="project-image-button" onClick={toggle} aria-expanded={isOpen} aria-controls={detailsId}>
-                                <img
-                                    loading="lazy"
-                                    decoding="async"
-                                    src={cover.src}
-                                    srcSet={cover.srcSet}
-                                    sizes="(max-width: 900px) min(84vw, 440px), 563px"
-                                    width={cover.width}
-                                    height={cover.height}
-                                    className="zoom project-featured-image"
-                                    alt={p.alt}
-                                />
+                                <ProjectCover id={id} alt={p.alt} />
+                                <span className="project-image-hint">{hint}</span>
+                            </button>
+
+                            <div className="project-meta">
+                                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                                <span aria-hidden="true">{cat}</span>
                                 {p.metric && (
-                                    <span className="project-metric">
+                                    <span className="project-result">
                                         <b>{p.metric.value[lang]}</b>
                                         <small>{p.metric.label[lang]}</small>
                                     </span>
                                 )}
-                                <span className="project-image-hint">{hint}</span>
-                            </button>
-
-                            <div className="project-meta" aria-hidden="true">
-                                <span>{String(i + 1).padStart(2, '0')}</span>
-                                <span>{cat}</span>
                             </div>
                             <button type="button" className="project-featured-title-button" onClick={toggle} aria-expanded={isOpen} aria-controls={detailsId}>
                                 <h2 className="project-featured-title">{p.title[lang]}</h2>

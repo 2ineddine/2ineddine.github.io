@@ -1,14 +1,14 @@
 {
   "files": {
-    "main.css": "/static/css/main.4b3b1d3f.css",
-    "main.js": "/static/js/main.f13e09f9.js",
-    "static/js/246.2ec12a99.chunk.js": "/static/js/246.2ec12a99.chunk.js",
+    "main.css": "/static/css/main.25e751b5.css",
+    "main.js": "/static/js/main.7efd2cda.js",
+    "static/js/790.20ad98ef.chunk.js": "/static/js/790.20ad98ef.chunk.js",
     "static/js/288.f61bd2c5.chunk.js": "/static/js/288.f61bd2c5.chunk.js",
     "static/js/257.7d1a44bf.chunk.js": "/static/js/257.7d1a44bf.chunk.js",
-    "static/js/549.34553b77.chunk.js": "/static/js/549.34553b77.chunk.js",
+    "static/js/549.66d6deee.chunk.js": "/static/js/549.66d6deee.chunk.js",
     "static/js/269.8ca31728.chunk.js": "/static/js/269.8ca31728.chunk.js",
-    "static/js/729.2b47c37f.chunk.js": "/static/js/729.2b47c37f.chunk.js",
-    "static/js/498.9eeb8766.chunk.js": "/static/js/498.9eeb8766.chunk.js",
+    "static/js/648.6df1288e.chunk.js": "/static/js/648.6df1288e.chunk.js",
+    "static/js/407.a6d3ae00.chunk.js": "/static/js/407.a6d3ae00.chunk.js",
     "static/js/760.a4dffbea.chunk.js": "/static/js/760.a4dffbea.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
     "static/js/832.29369a5e.chunk.js": "/static/js/832.29369a5e.chunk.js",
@@ -34,14 +34,14 @@
     "static/media/sorbonne-logo.webp": "/static/media/sorbonne-logo.de2ff7ae4580ef91025e.webp",
     "static/media/google-logo.webp": "/static/media/google-logo.c1dafd8828a6deb451f0.webp",
     "static/media/ibm-logo.webp": "/static/media/ibm-logo.fc25896f2c68eec579c6.webp",
-    "index.html": "/index.html",
     "static/media/lyon1-logo.webp": "/static/media/lyon1-logo.10dbd74752eea2dfc583.webp",
+    "index.html": "/index.html",
     "static/media/duke-logo.webp": "/static/media/duke-logo.5730b27fe8cfd6cd4976.webp",
     "static/media/orange-logo.webp": "/static/media/orange-logo.a3ba7e8d78fc54e0fd39.webp",
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.4b3b1d3f.css",
-    "static/js/main.f13e09f9.js"
+    "static/css/main.25e751b5.css",
+    "static/js/main.7efd2cda.js"
   ]
 }

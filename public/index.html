@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" sizes="64x64" href="%PUBLIC_URL%/favicon-64.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#090b0e" />
     <meta
       name="description"
       content="Zineddine Bouhadjira — Data Scientist and AI Engineer in France. Machine learning for credit scoring and insurance pricing, computer vision, audio and LLMs, from prototype to production."
@@ -21,31 +21,21 @@
       {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://2ineddine.github.io/#site","url":"https://2ineddine.github.io/","name":"Zineddine Bouhadjira — Data Scientist | AI Engineer","inLanguage":["en","fr"],"publisher":{"@id":"https://2ineddine.github.io/#me"}},{"@type":"Person","@id":"https://2ineddine.github.io/#me","name":"Zineddine Bouhadjira","jobTitle":"Data Scientist | AI Engineer","url":"https://2ineddine.github.io/","address":{"@type":"PostalAddress","addressCountry":"FR"},"knowsAbout":["Machine Learning","Data Science","Credit Scoring","Insurance Pricing","Generalized Linear Models","LightGBM","Computer Vision","Large Language Models","Retrieval-Augmented Generation","Audio Deep Learning","MLOps"],"sameAs":["https://github.com/2ineddine","https://fr.linkedin.com/in/zineddine-bouhadjira"]}]}
     </script>
 
-    <!-- Performance: fetch the two fonts the page uses (and the desktop hero portrait) immediately, in parallel with JS/CSS -->
-    <link rel="preload" href="%PUBLIC_URL%/fonts/PPTelegraf-Regular.10d4702f.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="%PUBLIC_URL%/fonts/PPTelegraf-Ultrabold.59a3b3a0.woff2" as="font" type="font/woff2" crossorigin />
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      media="(min-width: 901px)"
-      href="%PUBLIC_URL%/img/me-771.bdd1c44e.webp"
-      imagesrcset="%PUBLIC_URL%/img/me-480.2db1cb10.webp 480w, %PUBLIC_URL%/img/me-771.bdd1c44e.webp 771w"
-      imagesizes="min(36vw, 380px)"
-      fetchpriority="high"
-    />
+    <!-- Performance: fetch the two fonts the page uses immediately, in parallel with JS/CSS (Geist, SIL Open Font License) -->
+    <link rel="preload" href="%PUBLIC_URL%/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%PUBLIC_URL%/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="dns-prefetch" href="https://github-contributions-api.jogruber.de" />
 
     <!-- Fonts are declared here (not in the CSS bundle) so the browser needs no extra round-trip to discover them -->
     <style>
-      @font-face { font-family: 'PP Telegraf'; font-weight: 400; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/PPTelegraf-Regular.10d4702f.woff2) format('woff2'); }
-      @font-face { font-family: 'PP Telegraf'; font-weight: 800; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/PPTelegraf-Ultrabold.59a3b3a0.woff2) format('woff2'); }
-      @font-face { font-family: 'JetBrains Mono'; font-weight: 400 600; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/jetbrains-mono-variable.woff2) format('woff2'); }
-      html { background: #ffffff; }
+      @font-face { font-family: 'Geist'; font-weight: 300 800; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/geist-latin.woff2) format('woff2'); }
+      @font-face { font-family: 'Geist Mono'; font-weight: 400 600; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/geist-mono-latin.woff2) format('woff2'); }
+      html { background: #090b0e; }
+      html[data-theme='light'] { background: #f6f6f2; }
     </style>
-    <!-- Dark-theme visitors: paint the right background from the very first frame -->
+    <!-- Dark is the default; light-theme visitors get the right background from the very first frame -->
     <script>
-      try { if (localStorage.getItem('theme') === 'dark') { document.documentElement.style.background = '#0a1020'; } } catch (e) {}
+      try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; } } catch (e) {}
     </script>
 
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />

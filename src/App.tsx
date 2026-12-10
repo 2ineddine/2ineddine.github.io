@@ -24,7 +24,7 @@ import './index.scss';
 import './assets/styles/theme.scss'; // keep last so it overrides component styles
 import './assets/styles/polish.scss';
 import './assets/styles/mobile.scss';
-import './assets/styles/fovix.scss';
+import './assets/styles/lab.scss'; // the site's skin: loaded last, overrides theme/polish/nav
 
 // Everything below the fold is code-split. `webpackPrefetch` fetches each chunk at idle priority after the page has loaded,
 // so by the time a section scrolls into view its code is already in the cache (and it never competes with the first paint).
@@ -42,7 +42,7 @@ const read = (k: string): string | null => { try { return localStorage.getItem(k
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
 function App() {
-    const [mode, setMode] = useState<string>(() => (read('theme') === 'dark' ? 'dark' : 'light'));
+    const [mode, setMode] = useState<string>(() => (read('theme') === 'light' ? 'light' : 'dark'));
     const [language, setLanguage] = useState<'en' | 'fr'>(() => {
         const saved = read('lang');
         if (saved === 'fr' || saved === 'en') return saved;
@@ -54,7 +54,8 @@ function App() {
     useEffect(() => {
         write('theme', mode);
         document.documentElement.dataset.theme = mode;
-        document.body.style.background = mode === 'dark' ? '#0a1020' : '#ffffff';
+        document.body.style.background = mode === 'dark' ? '#090b0e' : '#f6f6f2';
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#090b0e' : '#f6f6f2');
     }, [mode]);
     useEffect(() => { write('lang', language); document.documentElement.lang = language; }, [language]);
 

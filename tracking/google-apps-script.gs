@@ -37,6 +37,7 @@ function clean_(v, max) {
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
+  let failure = '';
   try {
     const d = JSON.parse(e.postData.contents);
     const sid = clean_(d.sid, 40);
@@ -83,10 +84,11 @@ function doPost(e) {
     }
   } catch (err) {
     console.error(err);
+    failure = String(err && err.stack || err);   // sent back so a test request shows what went wrong
   } finally {
     lock.releaseLock();
   }
-  return ok_();
+  return failure ? ContentService.createTextOutput('error: ' + failure) : ok_();
 }
 
 // One email per new visit. Sent when the visit starts, so it has who/where, not yet what they viewed (see the sheet).
@@ -110,7 +112,16 @@ function notify_(d) {
 }
 
 // Opening the web-app URL in a browser should just say "ok" (handy to check the deployment works).
-function doGet() { return ok_(); }
+function doGet() {
+  // Also a self-test: confirms the script is attached to a spreadsheet and says where visits go.
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) return ContentService.createTextOutput('error: this script is not attached to a spreadsheet. Create it from the sheet: Extensions > Apps Script.');
+    return ContentService.createTextOutput('ok - visits go to the "' + SHEET_NAME + '" tab of "' + ss.getName() + '" - email alerts: ' + (NOTIFY_BY_EMAIL ? 'on' : 'off'));
+  } catch (err) {
+    return ContentService.createTextOutput('error: ' + err);
+  }
+}
 function ok_() { return ContentService.createTextOutput('ok'); }
 
 /** Deletes visits older than KEEP_MONTHS. Run it from a daily time-driven trigger (see README). */

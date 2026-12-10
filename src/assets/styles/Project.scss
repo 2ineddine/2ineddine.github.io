@@ -225,27 +225,7 @@
 }
 
 
-/* ---------- Result plate, index line and stack tags (prefixed to win over the theme's generic rules) ---------- */
-.main-container .project-metric {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: calc(100% - 28px);
-  padding: 8px 11px 7px;
-  border-radius: 4px;
-  background: #fff;
-  color: #0b1b3a;
-  border: 1px solid rgba(11, 27, 58, .14);
-  box-shadow: 0 6px 18px rgba(11, 27, 58, .18);
-  pointer-events: none;
-
-  b { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
-  small { font-family: var(--font-mono, monospace); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; opacity: .72; }
-}
-
+/* ---------- Index line and stack tags (prefixed to win over the theme's generic rules) ---------- */
 .main-container .project-meta {
   display: flex;
   align-items: center;
@@ -281,6 +261,3 @@
   }
 }
 
-@media (max-width: 640px) {
-  .main-container .project-metric { top: 10px; left: 10px; padding: 6px 9px 5px; b { font-size: 1.05rem; } small { font-size: .56rem; } }
-}
