@@ -121,7 +121,7 @@
 
 // Expanded state: card grows to reveal the description and actions
 .project-featured.is-open .project-details {
-  max-height: 420px;
+  max-height: 560px;
   opacity: 1;
   transform: translateY(0);
   margin-top: 16px;
@@ -219,7 +219,68 @@
   }
 
   .project-featured.is-open .project-details {
-    max-height: 500px;
+    max-height: 760px; // long French descriptions on narrow phones
     margin-top: 18px;
   }
+}
+
+
+/* ---------- Result plate, index line and stack tags (prefixed to win over the theme's generic rules) ---------- */
+.main-container .project-metric {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - 28px);
+  padding: 8px 11px 7px;
+  border-radius: 4px;
+  background: #fff;
+  color: #0b1b3a;
+  border: 1px solid rgba(11, 27, 58, .14);
+  box-shadow: 0 6px 18px rgba(11, 27, 58, .18);
+  pointer-events: none;
+
+  b { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  small { font-family: var(--font-mono, monospace); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; opacity: .72; }
+}
+
+.main-container .project-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+
+  span:first-child { color: var(--text); font-weight: 600; }
+  span + span::before { content: ''; display: inline-block; width: 18px; height: 1px; margin-right: 10px; vertical-align: middle; background: currentColor; }
+}
+.main-container .project-featured-title-button { margin-top: 0; }
+
+.main-container .project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 3px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: .68rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-container .project-metric { top: 10px; left: 10px; padding: 6px 9px 5px; b { font-size: 1.05rem; } small { font-size: .56rem; } }
 }

@@ -1,11 +1,14 @@
 import { mountUpTo } from "../lazy/registry";
 
-export const EMAIL = "zed.bouhadjira@gmail.com";
+export const EMAIL = "zineddine.bouhadjira@outlook.fr";
 export const GITHUB_USER = "2ineddine";
 export const GITHUB = `https://github.com/${GITHUB_USER}`;
 export const LINKEDIN = "https://fr.linkedin.com/in/zineddine-bouhadjira";
+/** Google Apps Script web-app URL that records visits (see tracking/README.md). Empty = tracking and consent banner off. */
+export const TRACK_URL = process.env.REACT_APP_TRACK_URL || "";
 
-export const PROJECTS: { id: string; title: string; cat: string }[] = [
+// Order and category of the project cards; their content is in projects.ts.
+export const PROJECTS = [
   { id: "nvidia", title: "NVIDIA Nemotron Fine-tuning – Kaggle Competition", cat: "LLM" },
   { id: "credit-scoring", title: "Explainable Credit Scoring", cat: "ML" },
   { id: "motor-insurance", title: "Motor Insurance Pricing", cat: "ML" },
@@ -15,7 +18,7 @@ export const PROJECTS: { id: string; title: string; cat: string }[] = [
   { id: "source-separation", title: "Singing Voice Separation with Deep U-Net", cat: "Audio" },
   { id: "matcha", title: "Matcha-TTS Implementation Analysis", cat: "Audio" },
   { id: "jungle", title: "Self-Supervised Acoustic Representation Learning for Forest Soundscapes", cat: "Audio" },
-];
+] as const;
 
 export const SECTIONS: { id: string; en: string; fr: string }[] = [
   { id: "home", en: "Home", fr: "Accueil" },

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { GitHubIcon, LinkedInIcon } from "./icons";
-import { GITHUB, LINKEDIN } from "../data/site";
+import { GITHUB, LINKEDIN, TRACK_URL } from "../data/site";
 import CopyEmail from "./CopyEmail";
 import "../assets/styles/Footer.scss";
 
@@ -30,7 +30,10 @@ function Footer({ language = "en" }: { language?: "en" | "fr" }) {
       <div className="ft-mark" aria-hidden="true">Zineddine Bouhadjira</div>
       <div className="ft-bottom">
         <span><i className="ft-dot" /> {fr ? "France" : "France"} · {time}</span>
-        <span>© {new Date().getFullYear()} Zineddine Bouhadjira</span>
+        <span>
+          © {new Date().getFullYear()} Zineddine Bouhadjira
+          {TRACK_URL && <> · <button className="ft-privacy" onClick={() => window.dispatchEvent(new Event("consent-open"))}>{fr ? "Confidentialité" : "Privacy"}</button></>}
+        </span>
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{fr ? "Haut de page ↑" : "Back to top ↑"}</button>
       </div>
     </footer>

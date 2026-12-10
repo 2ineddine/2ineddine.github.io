@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import SendIcon from '@mui/icons-material/Send';
 import CopyEmail from './CopyEmail';
+import { EMAIL } from '../data/site';
 import TextField from '@mui/material/TextField';
 
 function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
@@ -66,7 +67,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     }
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/zed.bouhadjira@gmail.com', {
+      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -82,8 +83,10 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('FormSubmit request failed');
+      // FormSubmit answers 200 even when it refuses a message (e.g. address not activated yet), so check the body too.
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || String(result.success) !== 'true') {
+        throw new Error(result.message || 'FormSubmit request failed');
       }
 
       setStatus(copy.success);

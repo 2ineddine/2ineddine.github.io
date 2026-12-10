@@ -6,6 +6,8 @@ import Footer from "./components/Footer";
 import Marquee from "./components/Marquee";
 import ScrollProgress from "./components/ScrollProgress";
 import LazySection from "./components/LazySection";
+import ConsentBanner from "./components/ConsentBanner";
+import { initTracking } from "./lib/tracking";
 import { goTo } from "./data/site";
 import { mountRemainingWhenIdle } from "./lazy/registry";
 // Component stylesheets are imported here (not only from inside the lazy chunks) so they stay in the MAIN css file, ahead of theme.scss.
@@ -89,6 +91,7 @@ function App() {
 
     useEffect(() => { window.scrollTo({top: 0, left: 0, behavior: 'smooth'}); }, []);
     useEffect(() => mountRemainingWhenIdle(6000), []);
+    useEffect(() => initTracking(), []);
 
     return (
     <div className={`main-container ${mode === 'dark' ? 'dark-mode' : 'light-mode'}`}>
@@ -115,6 +118,7 @@ function App() {
             <LazySection id="contact" loader={loadContact} language={language} minHeight={1013} minHeightMobile={834} idleMount={false} />
         </main>
         <Footer language={language} />
+        <ConsentBanner language={language} />
 
         <button className="theme-toggle" onClick={(e) => toggleMode({ x: e.clientX, y: e.clientY })}>
             <span className="emoji">{mode === 'dark' ? '☀' : '☽'}</span>

@@ -1,0 +1,49 @@
+// Prefixed with .main-container so the theme's generic `.main-container p/button` rules (loaded later) don't win.
+.main-container .consent {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  max-width: 420px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+  font-size: .82rem;
+  line-height: 1.45;
+  animation: consent-in .35s ease-out;
+
+  p { margin: 0 0 12px; color: var(--text); }
+}
+
+.main-container .consent-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+
+  // Same size and weight for both choices: refusing must be as easy as accepting.
+  button {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+
+    &:hover, &:focus-visible { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  }
+}
+
+@media (max-width: 640px) {
+  .main-container .consent { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .main-container .consent { animation: none; } }
+
+@keyframes consent-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

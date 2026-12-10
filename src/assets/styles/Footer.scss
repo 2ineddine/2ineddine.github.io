@@ -18,4 +18,5 @@
 .main-container .ft-bottom button { color: var(--text); }
 .ft-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3ad77b; margin-right: 6px; box-shadow: 0 0 10px #3ad77b; }
 
-@media (min-width: 641px) { .ft-bottom button { margin-right: 130px; } }
+@media (min-width: 641px) { .ft-bottom button:not(.ft-privacy) { margin-right: 130px; } }
+.main-container .ft-bottom .ft-privacy { font-weight: 400; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; &:hover { transform: none; color: var(--text); } }
