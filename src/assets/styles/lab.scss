@@ -126,7 +126,7 @@ html[lang='fr'] .main-container #programming-languages.lazy-section .reveal h1::
 .main-container .project-action, .main-container .certification-button {
   background: transparent !important; border: 1px solid var(--line-strong) !important; color: var(--text) !important; font-family: var(--font-mono); font-size: .78rem; font-weight: 400;
 }
-.main-container .project-action::after { content: ' ↗'; color: var(--accent); }
+.main-container .project-action::after { content: ' \2197\FE0E'; color: var(--accent); }
 .main-container .project-action:hover, .main-container .certification-button:hover { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; }
 .main-container .project-action:hover::after { color: inherit; }
 .main-container .pj-filters, .main-container .jr-filters { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 3px; }
@@ -184,3 +184,31 @@ html[lang='fr'] .main-container #programming-languages.lazy-section .reveal h1::
 /* consent banner in the lab style */
 .main-container .consent { border-radius: 6px; font-family: var(--font-body); }
 .main-container .consent-actions button { border-radius: 3px; font-family: var(--font-mono); font-weight: 400; font-size: .78rem; }
+
+/* ---------- Phones: whole email visible, finger-sized targets, nothing under 11px ---------- */
+@media (max-width: 640px) {
+  // the email + Copy button fit the screen: the address shrinks a little instead of pushing the button out
+  .main-container .copy-email { display: flex; width: 100%; gap: 10px; padding: 6px 6px 6px 12px; }
+  .main-container .copy-email span { flex: 1; min-width: 0; text-align: left; font-size: min(.85rem, 3.05vw); }
+  .main-container .copy-email b { flex: none; }
+
+  // tap targets of ~40px (the visible size stays; the touchable area grows)
+  .main-container .lm-temp input { height: 36px; }
+  .main-container .gh-user { display: inline-flex; align-items: center; min-height: 40px; }
+  .main-container .gx-chip { min-height: 40px; }
+  .main-container .jr-seg::before { content: ""; position: absolute; inset: -6px -2px; }
+  .main-container .ft-bottom button { min-height: 40px; padding: 0; }
+
+  // readable small print
+  .main-container .lm-steps b, .main-container .lm-temp small, .main-container .lm-temp span { font-size: 11px; }
+  .main-container .project-image-hint, .main-container .ng-badge, .main-container .project-stack li, .main-container .gh-stats span { font-size: 11px; }
+  .main-container .gh-wd, .main-container .gh-months, .main-container .gh-legend { font-size: 11px; }
+  .main-container .gh-bar b, .main-container .gh-bar em { font-size: 11px; }
+  .main-container .jr-tick, .main-container .jr-lane, .main-container .jr-now b, .main-container .jr-seg-label { font-size: 11px; }
+
+  // the timeline scrolls sideways on a phone: fade its edges so it reads as "more this way"
+  .main-container .jr-scroll {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent);
+  }
+}

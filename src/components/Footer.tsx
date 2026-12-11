@@ -31,7 +31,7 @@ function Footer({ language = "en" }: { language?: "en" | "fr" }) {
       <div className="ft-bottom">
         <span><i className="ft-dot" /> {fr ? "France" : "France"} · {time}</span>
         <span>
-          © {new Date().getFullYear()} Zineddine Bouhadjira
+          ©︎ {new Date().getFullYear()} Zineddine Bouhadjira
           {TRACK_URL && <> · <button className="ft-privacy" onClick={() => window.dispatchEvent(new Event("consent-open"))}>{fr ? "Confidentialité" : "Privacy"}</button></>}
         </span>
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{fr ? "Haut de page ↑" : "Back to top ↑"}</button>

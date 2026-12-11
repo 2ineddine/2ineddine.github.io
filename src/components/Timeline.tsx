@@ -184,7 +184,7 @@ function Timeline({ language = "en" }: { language?: "en" | "fr" }) {
                     disabled={!t.skill}
                     title={t.skill ? (fr ? "Voir sur la carte des compétences" : "Show on the competency map") : undefined}
                   >
-                    {t.label[lang]}{t.skill ? " ↗" : ""}
+                    {t.label[lang]}{t.skill ? " ↗︎" : ""}
                   </button>
                 ))}
               </div>

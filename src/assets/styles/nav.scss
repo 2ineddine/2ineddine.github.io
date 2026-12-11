@@ -85,3 +85,5 @@ html.nav-locked { overflow: hidden; }
 .nav-drawer-chip { flex: 1; padding: 13px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-family: var(--font-body); font-size: .85rem; font-weight: 800; cursor: pointer; }
 .nav-drawer-chip:active { background: var(--yellow); color: var(--on-accent); }
 .nav-brand-mark.in-drawer { margin: 0; }
+
+.theme-icon { display: inline-block; vertical-align: -0.125em; }

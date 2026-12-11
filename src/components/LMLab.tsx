@@ -4,11 +4,14 @@
  * Everything runs in a Web Worker (src/lib/lm.worker.ts), started once the page has loaded; the research text is a
  * separate small file fetched at that point, so the page itself stays fast.
  * Two views, both running by themselves until the visitor takes over: "complete a sentence" and "how it reads text".
+ * So that something is written from the very first second, a sentence recorded from the trained model plays at once
+ * (src/data/intro.ts) while the live model loads; the live model then takes over with new sentence starts.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { FromWorker, GenStep, Guess, Piece, Stats, ToWorker } from "../lib/lm.worker";
 import type { Doc } from "../lib/minilm";
 import { corpusDocs } from "../data/corpus";
+import { INTRO } from "../data/intro";
 import { trackEvent } from "../lib/tracking";
 
 type Lang = "en" | "fr";
@@ -25,6 +28,8 @@ const PROFILE_SAMPLE: Record<Lang, string> = {
   en: "Motor pricing on 678k French policies with GLMs and LightGBM.",
   fr: "Tarification automobile sur 678 000 contrats avec des GLM et LightGBM.",
 };
+// decorative only, and hidden on phones (.emo)
+const TAB_ICON: Record<Tab, string> = { write: "✍", read: "🧩" };
 const GEN_TOKENS = 20;
 const STEP_MS = 300;     // average pause per word piece: long enough to watch the guesses race
 const IDLE_MS = 10000;   // the self-running demos resume this long after the visitor's last action
@@ -32,11 +37,11 @@ const IDLE_MS = 10000;   // the self-running demos resume this long after the vi
 const TXT = {
   en: {
     title: "A tiny AI, learning live",
-    steps: ["Reads my profile & papers", "Learns", "Writes"],
+    steps: ["Reads", "Learns", "Writes"],
     status: { read: "reading", learn: "learning", ready: "ready", paused: "paused" },
-    tabs: { write: "✍ Complete a sentence", read: "🧩 How it reads text" } as Record<Tab, string>,
+    tabs: { write: "Complete a sentence", read: "How it reads text" } as Record<Tab, string>,
     own: "Type the start of a sentence…",
-    go: "▶ Write",
+    go: "Write",
     readingMsg: (n: number) => (n ? `Reading my profile and ${n} research papers (finance, AI, space)…` : "Reading my profile…"),
     learningMsg: (p: number) => `Learning to guess the next word… ${p}%`,
     considers: "Its guesses for the next word",
@@ -49,11 +54,11 @@ const TXT = {
   },
   fr: {
     title: "Une mini-IA qui apprend en direct",
-    steps: ["Lit mon profil & des articles", "Apprend", "Écrit"],
+    steps: ["Lit", "Apprend", "Écrit"],
     status: { read: "lecture", learn: "apprentissage", ready: "prête", paused: "en pause" },
-    tabs: { write: "✍ Compléter une phrase", read: "🧩 Comment elle lit" } as Record<Tab, string>,
+    tabs: { write: "Compléter une phrase", read: "Comment elle lit" } as Record<Tab, string>,
     own: "Tapez un début de phrase…",
-    go: "▶ Écrire",
+    go: "Écrire",
     readingMsg: (n: number) => (n ? `Lecture de mon profil et de ${n} articles de recherche (finance, IA, Terre & espace)…` : "Lecture de mon profil…"),
     learningMsg: (p: number) => `Apprend à deviner le mot suivant… ${p} %`,
     considers: "Ses idées pour le mot suivant",
@@ -118,6 +123,8 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
   const timer = useRef(0);
   const regen = useRef(0);
   const demoIdx = useRef(-1);
+  const intro = useRef(false);            // the recorded first sentence is playing
+  const ctxRef = useRef("");              // the text the idle guesses continue (for a worker that starts later)
   const typeIdx = useRef(0);
   const tempRef = useRef(0.6);
   const rewrite = useRef<() => void>(() => {});
@@ -178,16 +185,19 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
   useEffect(() => {
     if (!workerReady) return;
     const my = ++epoch.current;
-    window.clearTimeout(timer.current);
-    genId.current++;
-    setStats(null); setBase(""); setGen(""); setCtxText(""); setLive(null); setGenerating(false); setCustom("");
-    setSample("");
-    demoIdx.current = -1; typeIdx.current = 0;
+    setStats(null); setCustom(""); setSample("");
+    typeIdx.current = 0;
+    if (!intro.current) {                            // the recorded first sentence keeps playing meanwhile
+      window.clearTimeout(timer.current);
+      genId.current++;
+      setBase(""); setGen(""); setCtxText(""); ctxRef.current = ""; setLive(null); setGenerating(false);
+      demoIdx.current = -1;
+    }
     loadDocs(language).then(({ docs, papers }) => {
       if (my !== epoch.current) return;              // the language changed meanwhile
       setNPapers(papers);
       setSamples(samplesOf(docs, language));
-      post({ type: "init", epoch: my, docs, prompt: "", sample: "" });
+      post({ type: "init", epoch: my, docs, prompt: ctxRef.current, sample: "" });
       post({ type: "temp", temp: tempRef.current });
       post({ type: "page", visible: !document.hidden });
     });
@@ -204,38 +214,53 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
   }, [post, workerReady]);
 
   /* ---- writing: the worker returns every step at once; the page plays them back word by word ---- */
+  const play = useCallback((id: number, start: string, steps: GenStep[], mine: boolean, after?: () => void) => {
+    const done = (text: string) => {
+      if (mine) lastTouch.current = Date.now();
+      setGen(text); setLive(null); setGenerating(false);
+      setCtxText(start + text); ctxRef.current = start + text; post({ type: "prompt", text: start + text });
+      after?.();
+    };
+    if (!steps.length || reducedMotion()) { done(steps.map((x) => x.t).join("")); return; }
+    let i = 0, text = "";
+    // a slightly uneven pace reads as "thinking": closer races take a little longer
+    const next = () => {
+      if (id !== genId.current) return;     // superseded by a newer request or a change of text
+      if (i >= steps.length) { done(text); return; }
+      const st = steps[i++];
+      const tail = wordTail(start + text);
+      text += st.t;
+      setGen(text);
+      setLive({ options: st.options, picked: st.t, tail });
+      const lead = st.options.length > 1 ? st.options[0].p - st.options[1].p : 1;
+      timer.current = window.setTimeout(next, STEP_MS * (0.8 + 0.6 * (1 - lead)) + Math.random() * 60);
+    };
+    next();
+  }, [post]);
+
   const write = useCallback((start: string) => {
     if (!worker.current || !start.trim()) return;
     window.clearTimeout(timer.current);
+    intro.current = false;
     const id = ++genId.current;
     // the visitor's own sentence (they acted just now): the idle pause counts from when it is finished
     const mine = lastTouch.current > 0 && Date.now() - lastTouch.current < IDLE_MS;
     setGenerating(true); setLive(null);
-    onGen.current = (rid, steps) => {
-      if (rid !== genId.current) return;     // superseded by a newer request or a change of text
-      const done = (text: string) => {
-        if (mine) lastTouch.current = Date.now();
-        setGen(text); setLive(null); setGenerating(false);
-        setCtxText(start + text); post({ type: "prompt", text: start + text });
-      };
-      if (!steps.length || reducedMotion()) { done(steps.map((x) => x.t).join("")); return; }
-      let i = 0, text = "";
-      // a slightly uneven pace reads as "thinking": closer races take a little longer
-      const next = () => {
-        if (rid !== genId.current) return;
-        if (i >= steps.length) { done(text); return; }
-        const st = steps[i++];
-        const tail = wordTail(start + text);
-        text += st.t;
-        setGen(text);
-        setLive({ options: st.options, picked: st.t, tail });
-        const lead = st.options.length > 1 ? st.options[0].p - st.options[1].p : 1;
-        timer.current = window.setTimeout(next, STEP_MS * (0.8 + 0.6 * (1 - lead)) + Math.random() * 60);
-      };
-      next();
-    };
+    onGen.current = (rid, steps) => { if (rid === genId.current) play(rid, start, steps, mine); };
     post({ type: "generate", text: start, n: GEN_TOKENS, temp: tempRef.current, seed: Math.floor(Math.random() * 1e9), id });
-  }, [post]);
+  }, [post, play]);
+
+  // the first sentence plays the moment the panel appears (recorded from the trained model), before the live
+  // model has loaded; the live demo then continues with the next sentence starts
+  useEffect(() => {
+    const { start, steps } = INTRO[language];
+    window.clearTimeout(timer.current);
+    const id = ++genId.current;
+    intro.current = true;
+    setBase(start); setGen(""); setLive(null); setGenerating(true);
+    play(id, start, steps, false, () => { intro.current = false; demoIdx.current = 0; });
+    return () => { intro.current = false; };
+  }, [language, play]);
 
   const begin = useCallback((start: string) => { setBase(start); setGen(""); write(start); }, [write]);
   const ready = !!stats?.ready;
@@ -301,8 +326,11 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
 
   /* ---- render ---- */
   const s = stats;
-  const stage = !s || s.phase === "read" ? 0 : !s.ready ? 1 : 2;
-  const statusText = !s ? L.status.read : !pageVisible ? L.status.paused : s.ready ? L.status.ready : s.phase === "read" ? L.status.read : `${L.status.learn} ${pct(s.progress)}%`;
+  const phase = s ? s.phase : "read";
+  const learned = phase === "done";
+  // each stage on its own: it reads, then learns while it already writes (the first sentence plays from the start)
+  const stepState = [phase === "read" ? "now" : "done", learned ? "done" : phase === "learn" ? "now" : "", ready || base ? "now" : ""];
+  const statusText = !pageVisible && s ? L.status.paused : learned ? L.status.ready : phase === "read" ? L.status.read : `${L.status.learn} ${pct(s!.progress)}%`;
   const guesses = live?.options || (ready && !generating ? s?.next || [] : []);
   const tail = live ? live.tail : wordTail(ctxText);
 
@@ -310,7 +338,7 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
     <div className="lab lm" ref={wrap}>
       <div className="lab-head">
         <span className="lab-file lm-title">{L.title}</span>
-        <span className={`lab-status${s && !s.ready && pageVisible ? " on" : ""}${s?.ready ? " ok" : ""}`}><i />{statusText}</span>
+        <span className={`lab-status${!learned && pageVisible ? " on" : ""}${learned ? " ok" : ""}`}><i />{statusText}</span>
       </div>
 
 
@@ -318,8 +346,8 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
       <div className="lm-stage">
         <ol className="lm-steps" aria-label={L.title}>
           {L.steps.map((label, i) => (
-            <li key={label} className={i < stage ? "done" : i === stage ? "now" : ""}>
-              <b>{i < stage ? "✓" : i + 1}</b><span>{label}</span>
+            <li key={label} className={stepState[i]}>
+              <b>{stepState[i] === "done" ? "✓" : i + 1}</b><span>{label}</span>
             </li>
           ))}
         </ol>
@@ -329,7 +357,7 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
       <div className="lm-tabs" role="tablist">
         {(["write", "read"] as Tab[]).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={t === tab}
-            className={`${t === tab ? "on" : ""}${seen.includes(t) ? "" : " fresh"}`} onClick={() => pickTab(t)}>{L.tabs[t]}</button>
+            className={`${t === tab ? "on" : ""}${seen.includes(t) ? "" : " fresh"}`} onClick={() => pickTab(t)}><span className="emo" aria-hidden="true">{TAB_ICON[t]} </span>{L.tabs[t]}</button>
         ))}
       </div>
 
@@ -339,14 +367,14 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
             <form className="lm-own" onSubmit={submitCustom}>
               <input ref={ownInput} value={custom} maxLength={120} placeholder={L.own} aria-label={L.own} spellCheck={false}
                 disabled={!ready} onChange={(e) => typeCustom(e.target.value)} />
-              <button type="submit" className="lm-btn" disabled={!ready || !custom.trim()}>{L.go}</button>
+              <button type="submit" className="lm-btn" disabled={!ready || !custom.trim()}><span className="emo" aria-hidden="true">▶ </span>{L.go}</button>
             </form>
 
-            <div className={`lm-out${ready ? "" : " waiting"}`} aria-live="polite">
-              {!ready ? (
-                <p className="lm-msg">{!s || s.phase === "read" ? L.readingMsg(nPapers) : L.learningMsg(pct(s.progress))}</p>
-              ) : base ? (
+            <div className={`lm-out${ready || base ? "" : " waiting"}`} aria-live="polite">
+              {base ? (
                 <p className="lm-text"><span className="lm-you">{base}</span><span className="lm-ai">{gen}</span>{generating && <span className="lm-caret" />}</p>
+              ) : !ready ? (
+                <p className="lm-msg">{!s || s.phase === "read" ? L.readingMsg(nPapers) : L.learningMsg(pct(s.progress))}</p>
               ) : null}
             </div>
 
@@ -360,7 +388,7 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
                     <li key={i} className={`${hit ? "hit" : ""}${g ? "" : " empty"}`}>
                       <span className="lm-word">{g && tail && glues(g.t) && <i>{tail}</i>}{g ? show(g.t).trim() || "␣" : ""}</span>
                       <span className="lm-bar"><i style={{ width: g ? `${Math.min(100, g.p * 100)}%` : 0 }} /></span>
-                      <span className="lm-p">{g ? `${pct(g.p)}%` : ""}{hit && <em> ✓ {L.picked}</em>}</span>
+                      <span className="lm-p">{g ? `${pct(g.p)}%` : ""}{hit && <em> ✓<span className="lm-picked-w"> {L.picked}</span></em>}</span>
                     </li>
                   );
                 })}

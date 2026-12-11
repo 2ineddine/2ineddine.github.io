@@ -7,6 +7,7 @@ import Marquee from "./components/Marquee";
 import ScrollProgress from "./components/ScrollProgress";
 import LazySection from "./components/LazySection";
 import ConsentBanner from "./components/ConsentBanner";
+import { ThemeIcon } from "./components/icons";
 import { initTracking } from "./lib/tracking";
 import { goTo } from "./data/site";
 import { mountRemainingWhenIdle } from "./lazy/registry";
@@ -126,7 +127,7 @@ function App() {
         <ConsentBanner language={language} />
 
         <button className="theme-toggle" onClick={(e) => toggleMode({ x: e.clientX, y: e.clientY })}>
-            <span className="emoji">{mode === 'dark' ? '☀' : '☽'}</span>
+            <span className="emoji"><ThemeIcon dark={mode === 'dark'} /></span>
             <span className="toggle-label">{mode === 'dark' ? 'LIGHT' : 'DARK'}</span>
         </button>
     </div>

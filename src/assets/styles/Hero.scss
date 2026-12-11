@@ -190,8 +190,8 @@
 // plain-language title in the window bar (replaces a file name, so visitors know what this is)
 .main-container .lm-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-body); font-size: .82rem; color: var(--text); }
 .main-container .lab-status.ok { color: var(--accent); i { background: var(--accent); } }
-.main-container .lm-skeleton { min-height: 496px; }
-@media (max-width: 640px) { .main-container .lm-skeleton { min-height: 536px; } }
+.main-container .lm-skeleton { min-height: 486px; }
+@media (max-width: 640px) { .main-container .lm-skeleton { min-height: 530px; } }
 .main-container .lm-word i { font-style: normal; opacity: .45; }   // the part of the word already written
 .main-container .lm button:disabled { opacity: .45; cursor: default; }
 
@@ -374,4 +374,13 @@
   .main-container .hero-now li { flex-direction: column; gap: 2px; }
   .main-container .hero-social { margin-left: 0; }
   .main-container .hero-cta .hero-btn { flex: 1 1 auto; }
+}
+
+// phones: no emoji (decorative glyphs only; every label still reads without them)
+@media (max-width: 640px) {
+  .main-container .lm .emo { display: none; }
+}
+.main-container .lm .lab-status { white-space: nowrap; flex: none; }
+@media (max-width: 640px) {
+  .main-container .lm .lm-picked-w { display: none; }   // the tick alone marks the chosen word on a narrow screen
 }

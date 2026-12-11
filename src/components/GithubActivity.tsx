@@ -111,14 +111,14 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
 
       <div className={`gh-card${state === "loading" ? " is-loading" : ""}`} ref={box}>
         <div className="gh-head">
-          <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer"><span className="gh-prompt">$ git log --author</span> @{GITHUB_USER} ↗</a>
+          <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer"><span className="gh-prompt">$ git log --author</span> @{GITHUB_USER} ↗︎</a>
           <span className="gh-live"><i /> {state === "ok" && data ? (fr ? "en direct · mis à jour " : "live · updated ") + new Date(data.fetched).toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "short" }) : state === "loading" ? (fr ? "chargement…" : "loading…") : fr ? "indisponible" : "unavailable"}</span>
         </div>
 
         {state === "error" && (
           <p className="gh-error">
             {fr ? "Impossible de charger les contributions pour l'instant. " : "Couldn't load contributions right now. "}
-            <a href={GITHUB} target="_blank" rel="noreferrer">{fr ? "Voir mon profil GitHub ↗" : "View my GitHub profile ↗"}</a>
+            <a href={GITHUB} target="_blank" rel="noreferrer">{fr ? "Voir mon profil GitHub ↗︎" : "View my GitHub profile ↗︎"}</a>
           </p>
         )}
 

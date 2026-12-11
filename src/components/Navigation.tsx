@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { MenuIcon } from "./icons";
+import { MenuIcon, ThemeIcon } from "./icons";
 import { goTo } from "../data/site";
 import "../assets/styles/nav.scss";
 
@@ -91,12 +91,12 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
           </div>
           <div className="nav-spacer" />
           <button className="nav-icon-btn nav-theme-btn" aria-label={fr ? "Changer de thème" : "Toggle theme"} onClick={(e) => modeChange?.({ x: e.clientX, y: e.clientY })}>
-            {mode === "dark" ? "☀" : "☽"}
+            <ThemeIcon dark={mode === "dark"} />
           </button>
           <button className="nav-btn lang-btn" onClick={() => onLanguageChange?.(language === "en" ? "fr" : "en")}>
             {language === "en" ? "FR" : "EN"}
           </button>
-          <button className="nav-btn nav-cta" onClick={() => goTo("contact")}>Contact ↗</button>
+          <button className="nav-btn nav-cta" onClick={() => goTo("contact")}>Contact ↗︎</button>
         </div>
       </nav>
 
@@ -120,7 +120,7 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
             </ul>
             <div className="nav-drawer-foot">
               <button className="nav-drawer-chip" onClick={(e) => modeChange?.({ x: e.clientX, y: e.clientY })}>
-                {mode === "dark" ? "☀ " : "☽ "}{mode === "dark" ? (fr ? "Mode clair" : "Light mode") : fr ? "Mode sombre" : "Dark mode"}
+                <ThemeIcon dark={mode === "dark"} /> {mode === "dark" ? (fr ? "Mode clair" : "Light mode") : fr ? "Mode sombre" : "Dark mode"}
               </button>
               <button className="nav-drawer-chip" onClick={() => onLanguageChange?.(language === "en" ? "fr" : "en")}>
                 {language === "en" ? "Français" : "English"}

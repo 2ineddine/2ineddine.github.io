@@ -22,6 +22,9 @@ export class BPE {
   private ranks = new Map<string, number>();
   private words: { sym: string[]; n: number }[] = [];
   private cache = new Map<string, string[]>();
+  // incremental pair statistics: count of each adjacent pair, and which words contain it
+  private pairs = new Map<string, number>();
+  private where = new Map<string, Set<number>>();
   baseSize = 0;
 
   constructor(corpus: string) {
@@ -35,33 +38,49 @@ export class BPE {
     });
     Array.from(chars.entries()).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).forEach(([c]) => this.add(c));
     this.baseSize = this.vocab.length;
+    for (let wi = 0; wi < this.words.length; wi++) this.count(wi, 1);
+  }
+
+  /** add (sign 1) or remove (sign -1) one word's adjacent pairs from the statistics */
+  private count(wi: number, sign: 1 | -1) {
+    const { sym, n } = this.words[wi];
+    for (let i = 0; i < sym.length - 1; i++) {
+      const k = sym[i] + "\u0000" + sym[i + 1];
+      const v = (this.pairs.get(k) || 0) + sign * n;
+      if (v > 0) this.pairs.set(k, v); else this.pairs.delete(k);
+      if (sign > 0) {
+        let set = this.where.get(k);
+        if (!set) this.where.set(k, (set = new Set()));
+        set.add(wi);
+      }
+    }
   }
 
   private add(tok: string) { this.index.set(tok, this.vocab.length); this.vocab.push(tok); }
 
-  /** Learns one merge (the most frequent adjacent pair). Returns it, or null when no pair occurs twice. */
+  /**
+   * Learns one merge (the most frequent adjacent pair; ties go to the smallest pair). Returns it, or null when no
+   * pair occurs twice. Only the words that contain the pair are updated, so learning a vocabulary is fast.
+   */
   step(): [string, string] | null {
-    const pairs = new Map<string, number>();
-    for (const { sym, n } of this.words) {
-      for (let i = 0; i < sym.length - 1; i++) {
-        const k = sym[i] + "\u0000" + sym[i + 1];
-        pairs.set(k, (pairs.get(k) || 0) + n);
-      }
-    }
     let best = "", bestN = 1;
-    pairs.forEach((n, k) => { if (n > bestN || (n === bestN && best && k < best)) { best = k; bestN = n; } });
+    this.pairs.forEach((n, k) => { if (n > bestN || (n === bestN && best && k < best)) { best = k; bestN = n; } });
     if (!best) return null;
     const [a, b] = best.split("\u0000") as [string, string];
     const ab = a + b;
-    for (const w of this.words) {
-      const s = w.sym;
-      if (s.length < 2) continue;
+    const touched = this.where.get(best);
+    this.where.delete(best);
+    touched?.forEach((wi) => {
+      const w = this.words[wi], s = w.sym;
+      if (s.length < 2) return;
+      this.count(wi, -1);
       const out: string[] = [];
       for (let i = 0; i < s.length; i++) {
         if (i < s.length - 1 && s[i] === a && s[i + 1] === b) { out.push(ab); i++; } else out.push(s[i]);
       }
       w.sym = out;
-    }
+      this.count(wi, 1);
+    });
     this.ranks.set(best, this.merges.length);
     this.merges.push([a, b]);
     if (!this.index.has(ab)) this.add(ab);

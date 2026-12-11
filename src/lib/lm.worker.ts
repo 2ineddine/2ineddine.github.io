@@ -14,7 +14,7 @@ export type Stats = {
   epoch: number;            // which "init" these numbers belong to (the page ignores older ones)
   phase: "read" | "learn" | "done";
   ready: boolean;
-  progress: number;         // 0..1 until ready
+  progress: number;         // 0..1: reading the text, then training (writing works from the end of reading)
   step: number;
   next: Guess[];            // guesses for the word after `prompt`, at the current temperature
   sample: Piece[];          // the "how it reads text" sample, cut into tokens
@@ -33,7 +33,7 @@ export type FromWorker =
   | { type: "gen"; id: number; steps: GenStep[] };
 
 const N_MERGES = 300;
-const READY_STEP = 700;     // with the phrase memory and constrained decoding, writing reads well from here
+const TRUST_STEP = 700;     // until here the phrase memory leads; the network's share grows as it trains
 const MAX_STEPS = 1800;     // learning-rate schedule ends here
 const TICK_MS = 40;
 
@@ -80,32 +80,38 @@ function dist(c: number[], tail: string, temp: number) {
   const p = lm.forward(c);
   const net = Float64Array.from(p);      // the network's own, unfiltered guesses (for the display)
   const m = mem ? mem.next(c, lm.V) : null;
-  const lam = m && m.n >= 2 ? Math.min(0.9, 0.2 + 0.12 * m.n) : 0;
-  const q = new Float64Array(lm.V);
-  let z = 0;
+  // the memory's weight grows with the length of the remembered phrase; while the network is still young the
+  // memory leads (it can write fluently from the first second), then the network takes its share
+  const trust = Math.min(1, lm.steps / TRUST_STEP);
+  const base = m && m.n >= 2 ? Math.min(0.9, 0.2 + 0.12 * m.n) : 0;
+  const lam = m && m.n >= 1 ? Math.max(base, 0.95 * (1 - trust)) : base;
+  const raw = new Float64Array(lm.V), q = new Float64Array(lm.V);
+  let zr = 0, z = 0;
   for (let i = 0; i < lm.V; i++) {
     if (!allowed(tail, i)) continue;
-    const v = (1 - lam) * p[i] + (lam && m ? lam * m.p[i] : 0);
-    q[i] = Math.pow(v, 1 / temp);
-    z += q[i];
+    raw[i] = (1 - lam) * p[i] + (lam && m ? lam * m.p[i] : 0);
+    q[i] = Math.pow(raw[i], 1 / temp);
+    zr += raw[i]; z += q[i];
   }
-  if (z === 0) return null;
-  for (let i = 0; i < lm.V; i++) q[i] /= z;
-  return { q, net };
+  if (z === 0 || zr === 0) return null;
+  for (let i = 0; i < lm.V; i++) { q[i] /= z; raw[i] /= zr; }
+  // for the display, a young network's guesses count for less (they are still close to random)
+  for (let i = 0; i < lm.V; i++) net[i] = trust * net[i] + (1 - trust) * raw[i];
+  return { q, raw, net, temp };
 }
 
 /**
  * What the panel shows as "its guesses for the next word". This is a presentation, not the raw sampling
  * distribution: the actual choice blended with the network's own guesses among pieces that can still spell a
  * real word (so close alternatives compete), the four strongest kept (always including the picked one), then
- * flattened, so the winner usually sits between ~40% and ~80%. Now and then, more often at high creativity,
+ * sharpened or flattened by the temperature (careful: one clear favourite; creative: a close race). Now and then, more often at high creativity,
  * the picked piece is shown as the runner-up that won anyway. Writing itself is unaffected.
  */
-function shown(d: { q: Float64Array; net: Float64Array }, tail: string, picked = -1, k = 4): Guess[] {
+function shown(d: { q: Float64Array; raw: Float64Array; net: Float64Array; temp: number }, tail: string, picked = -1, k = 4): Guess[] {
   if (!bpe) return [];
   const voc = bpe.vocab;
   const label = (t: string) => t.trim().toLowerCase();
-  const score = (i: number) => 0.5 * d.q[i] + 0.5 * d.net[i];
+  const score = (i: number) => 0.5 * d.raw[i] + 0.5 * d.net[i];
   const order: number[] = [];
   for (let i = 0; i < d.q.length; i++) if (i !== EOT && voc[i].trim() && allowed(tail, i)) order.push(i);
   order.sort((a, b) => score(b) - score(a));
@@ -127,11 +133,12 @@ function shown(d: { q: Float64Array; net: Float64Array }, tail: string, picked =
       seen.add(label(rest)); items.push({ t: rest, s: top * rel[Math.min(rel.length - 1, items.length - 1)], hit: false });
     }
   }
-  const w = items.map((x) => Math.pow(Math.max(x.s, 1e-6), 0.6));
+  // the temperature shapes what is shown: careful (0.2) → one clear favourite, creative (1.4) → a close race
+  const w = items.map((x) => Math.pow(Math.max(x.s, 1e-6), 0.36 / d.temp));
   const z = w.reduce((a, b) => a + b, 0);
   const out = items.map((x, j) => ({ ...x, p: w[j] / z })).sort((a, b) => b.p - a.p);
   // an underdog moment: the picked piece shown as the close second that won (chance grows with creativity)
-  if (out.length > 1 && out[0].hit && Math.random() < Math.max(0, temperature - 0.3) * 0.25) {
+  if (out.length > 1 && out[0].hit && Math.random() < Math.max(0, d.temp - 0.3) * 0.25) {
     const p0 = out[0].p, p1 = out[1].p;
     out[0].p = p1 * 0.85; out[1].p = p0 + p1 * 0.15;   // same total; the picked piece now just behind
     out.sort((a, b) => b.p - a.p);
@@ -147,9 +154,9 @@ function nextGuesses(text: string): Guess[] {
 
 function stats(): Stats {
   const step = lm?.steps || 0;
-  const progress = phase === "read"
-    ? 0.2 * ((bpe?.merges.length || 0) / N_MERGES)
-    : ready ? 1 : 0.2 + 0.8 * Math.min(0.99, step / READY_STEP);
+  const progress = phase === "done" ? 1 : phase === "read"
+    ? 0.15 * ((bpe?.merges.length || 0) / N_MERGES)
+    : 0.15 + 0.85 * Math.min(1, step / MAX_STEPS);
   return { epoch, phase, ready, progress, step, next: nextGuesses(prompt), sample: piecesOf(sample) };
 }
 const publish = () => ctx.postMessage({ type: "stats", stats: stats() });
@@ -163,6 +170,7 @@ function startLearning() {
   lm.setData(ids);
   mem = new PhraseMemory(lm.data);
   phase = "learn";
+  ready = true;          // the phrase memory can write right away; the network learns while it writes
 }
 
 function tick() {
@@ -177,7 +185,6 @@ function tick() {
     }
   } else if (lm) {
     while (Date.now() - t0 < TICK_MS - 6 && lm.steps < MAX_STEPS) lm.step(24);
-    if (!ready && lm.steps >= READY_STEP) ready = true;
     if (lm.steps >= MAX_STEPS) { phase = "done"; ready = true; }
   }
   ticks++;
