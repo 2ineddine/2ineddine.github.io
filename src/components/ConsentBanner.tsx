@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { getConsent, setConsent, trackingAvailable } from "../lib/tracking";
 import "../assets/styles/Consent.scss";
 
-/** Asks before recording a visit. Re-opened from the footer ("Privacy") via the `consent-open` event. */
+/** Tells visitors about tracking; no answer = implicit consent (see lib/tracking.ts). Re-opened from the footer ("Privacy") via the `consent-open` event. */
 function ConsentBanner({ language = "en" }: { language?: "en" | "fr" }) {
   const [open, setOpen] = useState(() => trackingAvailable() && getConsent() === null);
   const fr = language === "fr";
@@ -20,8 +20,8 @@ function ConsentBanner({ language = "en" }: { language?: "en" | "fr" }) {
     <div className="consent" role="dialog" aria-live="polite" aria-label={fr ? "Confidentialité" : "Privacy"}>
       <p>
         {fr
-          ? "Avec votre accord, j’enregistre votre adresse IP, votre localisation approximative, votre fournisseur d’accès et les sections consultées, pour savoir qui visite ce site. Conservé 13 mois maximum, jamais partagé. Modifiable à tout moment via « Confidentialité » en bas de page."
-          : "With your OK, I record your IP address, approximate location, network provider and the sections you view, to see who visits this site. Kept for 13 months at most, never shared. You can change your mind any time via “Privacy” in the footer."}
+          ? "Sans réponse de votre part, vous acceptez (consentement implicite) que j’enregistre votre adresse IP, votre localisation approximative, votre fournisseur d’accès, un identifiant aléatoire pour reconnaître vos retours, et ce que vous consultez ici. Pour refuser, cliquez sur « Refuser » : ce qui a déjà été enregistré sur vous est supprimé. Conservé 13 mois maximum, jamais partagé. Modifiable via « Confidentialité » en bas de page."
+          : "If you don’t answer, you agree (implicit consent) that I record your IP address, approximate location, network provider, a random ID to recognise return visits, and what you view here. To refuse, click Decline: anything already recorded about you is deleted. Kept 13 months at most, never shared. Change your mind via “Privacy” in the footer."}
       </p>
       <div className="consent-actions">
         <button type="button" onClick={() => choose("no")}>{fr ? "Refuser" : "Decline"}</button>

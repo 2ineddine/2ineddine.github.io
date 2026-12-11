@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { trackEvent } from "../lib/tracking";
 
 /**
  * A real neural network trained live in the visitor's browser:
@@ -271,6 +272,7 @@ export default function LiveLab({ language = "en" }: { language?: Lang }) {
     const c = (e.shiftKey ? 1 - cls : cls) as 0 | 1;
     st.touched = true;
     st.pts = [...st.pts.slice(-399), { x, y, c }];
+    trackEvent("lab-point");
     draw();
   };
 
@@ -279,10 +281,11 @@ export default function LiveLab({ language = "en" }: { language?: Lang }) {
     st.touched = true;
     st.net = initNet(Math.floor(Math.random() * 1e6));
     st.epoch = 0; st.hist = [];
+    trackEvent("lab-reset");
     draw();
   };
 
-  const pick = (d: DatasetId) => { S.current.touched = true; setDataset(d); };
+  const pick = (d: DatasetId) => { S.current.touched = true; trackEvent("lab-dataset", d); setDataset(d); };
 
   // loss sparkline
   const spark = (() => {

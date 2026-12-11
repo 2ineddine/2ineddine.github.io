@@ -6,6 +6,7 @@ import SendIcon from '@mui/icons-material/Send';
 import CopyEmail from './CopyEmail';
 import { EMAIL } from '../data/site';
 import TextField from '@mui/material/TextField';
+import { trackEvent } from '../lib/tracking';
 
 function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
   const isFrench = language === 'fr';
@@ -90,6 +91,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
       }
 
       setStatus(copy.success);
+      trackEvent('contact');
       setName('');
       setEmail('');
       setMessage('');
