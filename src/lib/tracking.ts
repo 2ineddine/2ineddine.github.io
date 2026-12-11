@@ -18,7 +18,7 @@
 import { TRACK_URL } from "../data/site";
 
 export type Consent = "yes" | "no" | null;
-const IMPLIED_DELAY_MS = 5000;
+const IMPLIED_DELAY_MS = 2000;
 
 const CONSENT_KEY = "consent-tracking";
 const OPTOUT_KEY = "notrack";

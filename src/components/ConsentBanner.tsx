@@ -2,13 +2,23 @@ import React, { useEffect, useState } from "react";
 import { getConsent, setConsent, trackingAvailable } from "../lib/tracking";
 import "../assets/styles/Consent.scss";
 
+const AUTO_HIDE_MS = 1000;   // the banner shown on arrival goes away by itself after this (no answer = implied consent)
+
 /** Tells visitors about tracking; no answer = implicit consent (see lib/tracking.ts). Re-opened from the footer ("Privacy") via the `consent-open` event. */
 function ConsentBanner({ language = "en" }: { language?: "en" | "fr" }) {
   const [open, setOpen] = useState(() => trackingAvailable() && getConsent() === null);
+  const [auto, setAuto] = useState(true);    // false once reopened from the footer: then it stays until answered
+  const [held, setHeld] = useState(false);   // pointer or keyboard focus on the banner: don't hide it mid-read
   const fr = language === "fr";
 
   useEffect(() => {
-    const reopen = () => { if (trackingAvailable()) setOpen(true); };
+    if (!open || !auto || held) return;
+    const t = window.setTimeout(() => setOpen(false), AUTO_HIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [open, auto, held]);
+
+  useEffect(() => {
+    const reopen = () => { if (trackingAvailable()) { setAuto(false); setOpen(true); } };
     window.addEventListener("consent-open", reopen);
     return () => window.removeEventListener("consent-open", reopen);
   }, []);
@@ -17,7 +27,9 @@ function ConsentBanner({ language = "en" }: { language?: "en" | "fr" }) {
   const choose = (v: "yes" | "no") => { setConsent(v); setOpen(false); };
 
   return (
-    <div className="consent" role="dialog" aria-live="polite" aria-label={fr ? "Confidentialité" : "Privacy"}>
+    <div className="consent" role="dialog" aria-live="polite" aria-label={fr ? "Confidentialité" : "Privacy"}
+      onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
       <p>
         {fr
           ? "Sans réponse de votre part, vous acceptez (consentement implicite) que j’enregistre votre adresse IP, votre localisation approximative, votre fournisseur d’accès, un identifiant aléatoire pour reconnaître vos retours, ce que vous consultez ici et le texte saisi dans la démo IA. Pour refuser, cliquez sur « Refuser » : ce qui a déjà été enregistré sur vous est supprimé. Conservé 13 mois maximum, jamais partagé. Modifiable via « Confidentialité » en bas de page."
