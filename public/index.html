@@ -33,9 +33,9 @@
       html { background: #090b0e; }
       html[data-theme='light'] { background: #f6f6f2; }
     </style>
-    <!-- Dark is the default; light-theme visitors get the right background from the very first frame -->
+    <!-- Dark on every new visit; a switch to light lasts for the visit and applies from the very first frame -->
     <script>
-      try { if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; } } catch (e) {}
+      try { if (sessionStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; } } catch (e) {}
     </script>
 
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />

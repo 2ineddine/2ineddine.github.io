@@ -169,6 +169,7 @@
   font-family: var(--font-mono);
 }
 .main-container .lab-head {
+  gap: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -185,102 +186,140 @@
   i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
   &.on { color: var(--accent); i { background: var(--accent); animation: hero-pulse 1.4s ease-in-out infinite; } }
 }
-.main-container .lab-data {
-  display: flex;
-  gap: 4px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+/* ---------- mini-AI demo (LMLab.tsx) ---------- */
+// plain-language title in the window bar (replaces a file name, so visitors know what this is)
+.main-container .lm-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-body); font-size: .82rem; color: var(--text); }
+.main-container .lab-status.ok { color: var(--accent); i { background: var(--accent); } }
+.main-container .lm-skeleton { min-height: 496px; }
+@media (max-width: 640px) { .main-container .lm-skeleton { min-height: 536px; } }
+.main-container .lm-word i { font-style: normal; opacity: .45; }   // the part of the word already written
+.main-container .lm button:disabled { opacity: .45; cursor: default; }
+
+/* stages: read -> practise -> write */
+// the two views: a clear, full-width toggle; the active one filled, a view not opened yet pulses a dot
+.main-container .lm-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line);
   button {
-    padding: 5px 10px;
-    border: 1px solid transparent;
-    border-radius: 3px;
-    background: transparent;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: .74rem;
-    cursor: pointer;
-    &:hover { color: var(--text); }
-    &.on { border-color: var(--line-strong); color: var(--text); background: var(--bg-2); }
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px;
+    padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface);
+    color: var(--text); font: 600 .88rem/1.2 var(--font-body); cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s, transform .1s;
+    &:hover { border-color: var(--accent); }
+    &:active { transform: scale(.98); }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    &.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); cursor: default;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+    &.fresh::after {
+      content: ''; position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); animation: hero-pulse 1.4s ease-in-out infinite;
+    }
   }
 }
-.main-container .lab-canvas {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
+@media (prefers-reduced-motion: reduce) { .main-container .lm-tabs button.fresh::after { animation: none; } }
+.main-container .lm-stage { padding: 12px 14px 0; border-bottom: 1px solid var(--line); }
+.main-container .lm-steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  font-family: var(--font-body); font-size: .76rem; color: var(--muted);
+  li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  b {
+    flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid var(--line-strong); font: 500 .66rem var(--font-mono); color: var(--muted);
+  }
+  span { line-height: 1.25; }
+  li.now { color: var(--text); b { border-color: var(--accent); color: var(--accent); } }
+  li.done b { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #0b0e12); }
+}
+.main-container .lm-progress {
+  display: block; height: 3px; margin: 10px -14px 0; background: var(--line);
+  i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+}
+
+.main-container .lm-body {
+  height: 336px;
+  padding: 14px;
+  overflow: hidden;
   background: var(--lab-bg);
-  cursor: crosshair;
-  touch-action: manipulation;
+  font-size: .8rem;
+  color: var(--text);
 }
-.main-container .lab-stats {
-  display: grid;
-  grid-template-columns: .8fr 1.5fr 1fr 1fr 1fr;
-  border-top: 1px solid var(--line);
-  > div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 10px 12px;
-    border-left: 1px solid var(--line);
-    &:first-child { border-left: 0; }
-  }
-  span { font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  b { font-size: .98rem; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.main-container .lm-btn {
+  flex: none; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 4px;
+  background: transparent; color: var(--text); font: 500 .78rem var(--font-mono); cursor: pointer; white-space: nowrap;
+  &.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent, #0b0e12); }
+  &:not(:disabled):hover { border-color: var(--accent); }
 }
-.main-container .lab-loss {
-  position: relative;
-  svg { position: absolute; right: 10px; bottom: 10px; width: 46%; height: 26px; overflow: visible; }
-  polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-}
-.main-container .lab-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  border-top: 1px solid var(--line);
-  font-size: .7rem;
-  color: var(--muted);
-}
-.main-container .lab-class {
-  display: flex;
-  gap: 4px;
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 9px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: transparent;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: .7rem;
-    cursor: pointer;
-    i { width: 8px; height: 8px; }
-    &.a i { border-radius: 50%; background: var(--lab-a); }
-    &.b i { background: var(--lab-b); }
-    &.on { border-color: var(--line-strong); color: var(--text); background: var(--bg-2); }
+.main-container .lm-own {
+  display: flex; gap: 8px; margin: 0 0 12px;
+  input {
+    flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--surface); color: var(--text); font: .8rem var(--font-body);
+    &:focus { outline: none; border-color: var(--accent); }
   }
 }
-.main-container .lab-hint { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.main-container .lab-reset {
-  padding: 4px 9px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: .7rem;
-  cursor: pointer;
-  &:hover { color: var(--text); border-color: var(--line-strong); }
+.main-container .lm-out {
+  height: 96px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); overflow: hidden;
+  &.waiting { border-style: dashed; }
 }
-.main-container .lab-arch {
-  margin: 0;
-  padding: 8px 12px 10px;
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: .68rem;
-  line-height: 1.5;
-  color: var(--faint);
+.main-container .lm-text { margin: 0; font: 400 1.02rem/1.5 var(--font-body); color: var(--text); }
+.main-container .lm-you { color: var(--muted); }
+.main-container .lm-ai { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 2px; }
+.main-container .lm-msg { margin: 0; font: .86rem/1.5 var(--font-body); color: var(--muted); }
+.main-container .lm-caret { display: inline-block; width: 8px; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: hero-pulse 1s steps(2) infinite; }
+.main-container .lm-guess {
+  margin-top: 12px;
+  .lm-k { display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  li { display: grid; grid-template-columns: 120px 1fr 92px; align-items: center; gap: 10px; height: 20px; font-family: var(--font-mono); font-size: .76rem; }
+  // suspense: the bars race to their new lengths first, then the winner lights up and gets its check mark
+  // (a transition takes the timing of the state it goes to: lighting up waits, going dark is instant)
+  li.hit .lm-word { color: var(--accent); transition: color .15s .2s; }
+  li.hit .lm-bar i { background: var(--accent); transition: width .24s cubic-bezier(.2, .8, .2, 1), background-color .15s .2s; }
+  em { font-style: normal; color: var(--accent); animation: lm-pick .25s .22s both; }
+}
+.main-container .lm-word { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.main-container .lm-bar {
+  height: 8px; border-radius: 2px; background: var(--line); overflow: hidden;
+  i { display: block; height: 100%; background: var(--lab-b); transition: width .24s cubic-bezier(.2, .8, .2, 1), background-color .08s; }
+}
+@keyframes lm-pick { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .main-container .lm-guess em { animation: none; } .main-container .lm-bar i { transition: none; } }
+.main-container .lm-p { text-align: left; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.main-container .lm-controls { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.main-container .lm-temp {
+  flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted);
+  span { font: .72rem var(--font-mono); color: var(--text); }
+  small { font: .66rem var(--font-mono); }
+  input { flex: 1; min-width: 60px; accent-color: var(--accent); }
+}
+
+/* how it reads text */
+.main-container .lm-intro { margin: 0 0 10px; font: .84rem/1.5 var(--font-body); color: var(--muted); }
+.main-container .lm-input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface);
+  color: var(--text); font: .8rem var(--font-mono); resize: none;
+  &:focus { outline: none; border-color: var(--accent); }
+}
+.main-container .lm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 10px; max-height: 150px; overflow: hidden; }
+.main-container .lm-tok {
+  display: inline-flex; flex-direction: column; align-items: center; padding: 2px 5px; border-radius: 3px;
+  font-family: var(--font-mono); line-height: 1.35; white-space: pre; color: var(--text);
+  &.c0 { background: color-mix(in srgb, var(--lab-a) 22%, transparent); }
+  &.c1 { background: color-mix(in srgb, var(--lab-b) 24%, transparent); }
+  &.c2 { background: color-mix(in srgb, var(--lab-a) 11%, transparent); }
+  &.c3 { background: color-mix(in srgb, var(--lab-b) 12%, transparent); }
+  &.unk { text-decoration: line-through; }
+  i { font-style: normal; color: var(--faint); }   // a leading space belongs to the token (GPT style)
+  small { font-size: .58rem; line-height: 1.2; color: var(--muted); }
+}
+.main-container .lm-sum { margin: 0; font: 500 .84rem var(--font-mono); color: var(--accent); }
+
+@media (max-width: 640px) {
+  .main-container .lm-steps { font-size: .7rem; gap: 6px; b { width: 18px; height: 18px; } }
+  .main-container .lm-body { height: auto; min-height: 352px; padding: 12px; }
+  .main-container .lm-out { height: 118px; }
+  .main-container .lm-guess li { grid-template-columns: 92px 1fr 78px; }
+  .main-container .lm-controls { flex-wrap: wrap; gap: 10px; }
 }
 
 /* ---------- results strip ---------- */
@@ -335,10 +374,4 @@
   .main-container .hero-now li { flex-direction: column; gap: 2px; }
   .main-container .hero-social { margin-left: 0; }
   .main-container .hero-cta .hero-btn { flex: 1 1 auto; }
-  .main-container .lab-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .main-container .lab-stats > div:nth-child(3) { border-left: 0; }   // row 2: acc · AUC · Gini
-  .main-container .lab-stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .main-container .lab-loss { grid-column: span 2; }
-  .main-container .lab-hint { display: none; }
-  .main-container .lab-foot { justify-content: space-between; }
 }

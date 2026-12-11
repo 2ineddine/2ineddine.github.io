@@ -11,7 +11,7 @@
  *
  * Collected in memory from page load: link tag (?ref=...), sections viewed, scroll depth, time on site,
  * projects opened, seconds each project card was on screen, links clicked, contact-form sends,
- * interaction with the live neural network.
+ * use of the mini-AI demo (views opened, sentences generated, text typed into it).
  * Data goes to a Google Apps Script web app writing one row per visit (tracking/google-apps-script.gs).
  * Owner opt-out: open the site once with ?notrack  (undo with ?track).
  */
@@ -47,7 +47,7 @@ const sections: string[] = [];
 const projects: string[] = [];
 const links: string[] = [];
 const projectSeconds: Record<string, number> = {};
-const lab = { points: 0, datasets: [] as string[], resets: 0 };
+const lab = { tabs: [] as string[], generations: 0, questions: [] as string[], resets: 0 };
 let contactSent = 0;
 let maxScroll = 0;
 let collecting = false;
@@ -61,19 +61,15 @@ const pushUnique = (arr: string[], v: string) => { if (v && !arr.includes(v)) ar
 
 /** True when tracking is configured and this visitor is not the owner, a bot, or a local dev server. */
 export function trackingAvailable(): boolean {
-  // ⚠️ TEMP test: bypass every check so visits are recorded even on localhost / from bots.
-  // Restore the three lines below before deploy.
-  // if (!TRACK_URL || typeof window === "undefined") return false;
-  // if (/^(localhost|127\.|192\.168\.|0\.0\.0\.0)/.test(window.location.hostname)) return false;
-  // if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return false;
-  // return ls.get(OPTOUT_KEY) !== "1";
-  return !!TRACK_URL && typeof window !== "undefined";
+  if (!TRACK_URL || typeof window === "undefined") return false;
+  if (/^(localhost|127\.|192\.168\.|0\.0\.0\.0)/.test(window.location.hostname)) return false;
+  if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)) return false;
+  return ls.get(OPTOUT_KEY) !== "1";
 }
 
 export const getConsent = (): Consent => {
-  return "yes";   // ⚠️ TEMP test: always full stats — restore the original body below before deploy
-  // const v = ls.get(CONSENT_KEY);
-  // return v === "yes" || v === "no" ? v : null;
+  const v = ls.get(CONSENT_KEY);
+  return v === "yes" || v === "no" ? v : null;
 };
 
 export function setConsent(v: "yes" | "no") {
@@ -160,8 +156,9 @@ const projectTimes = () => Object.entries(projectSeconds)
   .join(", ");
 
 const labSummary = () => [
-  lab.points ? `${lab.points} point${lab.points > 1 ? "s" : ""} added` : "",
-  lab.datasets.length ? `datasets: ${lab.datasets.join(", ")}` : "",
+  lab.tabs.length ? `views: ${lab.tabs.join(", ")}` : "",
+  lab.generations ? `${lab.generations} generation${lab.generations > 1 ? "s" : ""}` : "",
+  lab.questions.length ? `typed: ${lab.questions.map((q) => `“${q}”`).join(", ")}` : "",
   lab.resets ? `${lab.resets} reset${lab.resets > 1 ? "s" : ""}` : "",
 ].filter(Boolean).join(" · ");
 
@@ -205,12 +202,13 @@ async function start() {
   send("visit");
 }
 
-export type TrackEvent = "contact" | "lab-point" | "lab-dataset" | "lab-reset";
+export type TrackEvent = "contact" | "lab-tab" | "lab-generate" | "lab-ask" | "lab-reset";
 
 /** Records a meaningful action. A contact-form send is sent right away (strongest interest signal). */
 export function trackEvent(e: TrackEvent, value = "") {
-  if (e === "lab-point") lab.points += 1;
-  else if (e === "lab-dataset") pushUnique(lab.datasets, value);
+  if (e === "lab-tab") pushUnique(lab.tabs, value);
+  else if (e === "lab-generate") lab.generations += 1;
+  else if (e === "lab-ask") { if (lab.questions.length < 10) pushUnique(lab.questions, value); }
   else if (e === "lab-reset") lab.resets += 1;
   else { contactSent += 1; send("update"); }
 }

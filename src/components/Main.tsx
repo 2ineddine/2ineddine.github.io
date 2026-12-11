@@ -1,9 +1,11 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { EmailIcon, GitHubIcon, LinkedInIcon } from "./icons";
-import LiveLab from "./LiveLab";
 import { EMAIL, GITHUB, LINKEDIN, goTo } from "../data/site";
 import { mountUpTo } from "../lazy/registry";
 import "../assets/styles/Hero.scss";
+
+// The language-model demo (and its Web Worker) loads as separate files after the first paint.
+const LMLab = lazy(() => import("./LMLab"));
 
 const PUB = process.env.PUBLIC_URL || "";
 const AVATAR = `${PUB}/img/me-480.2db1cb10.webp`;
@@ -73,7 +75,9 @@ function Main({ language = "en" }: { language?: "en" | "fr" }) {
             </div>
           </div>
 
-          <LiveLab language={language} />
+          <Suspense fallback={<div className="lab lm lm-skeleton" aria-hidden="true" />}>
+            <LMLab language={language} />
+          </Suspense>
         </div>
 
         <div className="hero-results" aria-label={fr ? "Résultats clés" : "Key results"}>

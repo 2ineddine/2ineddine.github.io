@@ -42,17 +42,21 @@ const read = (k: string): string | null => { try { return localStorage.getItem(k
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
 function App() {
-    const [mode, setMode] = useState<string>(() => (read('theme') === 'light' ? 'light' : 'dark'));
+    // Dark by default on every visit: a switch to light only lasts for the current visit (sessionStorage)
+    const [mode, setMode] = useState<string>(() => {
+        try { return sessionStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+    });
     const [language, setLanguage] = useState<'en' | 'fr'>(() => {
         const saved = read('lang');
         if (saved === 'fr' || saved === 'en') return saved;
         return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
     });
     // Clean up the temporary palette-lab preference from earlier testing.
-    useEffect(() => { try { localStorage.removeItem('palette'); } catch { /* ignore */ } }, []);
+    // (also forget the theme once saved for good, so returning visitors open in dark again)
+    useEffect(() => { try { localStorage.removeItem('palette'); localStorage.removeItem('theme'); } catch { /* ignore */ } }, []);
 
     useEffect(() => {
-        write('theme', mode);
+        try { sessionStorage.setItem('theme', mode); } catch { /* private mode */ }
         document.documentElement.dataset.theme = mode;
         document.body.style.background = mode === 'dark' ? '#090b0e' : '#f6f6f2';
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#090b0e' : '#f6f6f2');

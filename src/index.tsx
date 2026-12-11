@@ -13,6 +13,11 @@ root.render(
   </React.StrictMode>
 );
 
+// Cache the site's files on the device after the first visit (public/sw.js): repeat visits load instantly.
+if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production' && !/^(localhost|127\.)/.test(window.location.hostname)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}
+
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals

@@ -20,8 +20,8 @@ function ConsentBanner({ language = "en" }: { language?: "en" | "fr" }) {
     <div className="consent" role="dialog" aria-live="polite" aria-label={fr ? "Confidentialité" : "Privacy"}>
       <p>
         {fr
-          ? "Sans réponse de votre part, vous acceptez (consentement implicite) que j’enregistre votre adresse IP, votre localisation approximative, votre fournisseur d’accès, un identifiant aléatoire pour reconnaître vos retours, et ce que vous consultez ici. Pour refuser, cliquez sur « Refuser » : ce qui a déjà été enregistré sur vous est supprimé. Conservé 13 mois maximum, jamais partagé. Modifiable via « Confidentialité » en bas de page."
-          : "If you don’t answer, you agree (implicit consent) that I record your IP address, approximate location, network provider, a random ID to recognise return visits, and what you view here. To refuse, click Decline: anything already recorded about you is deleted. Kept 13 months at most, never shared. Change your mind via “Privacy” in the footer."}
+          ? "Sans réponse de votre part, vous acceptez (consentement implicite) que j’enregistre votre adresse IP, votre localisation approximative, votre fournisseur d’accès, un identifiant aléatoire pour reconnaître vos retours, ce que vous consultez ici et le texte saisi dans la démo IA. Pour refuser, cliquez sur « Refuser » : ce qui a déjà été enregistré sur vous est supprimé. Conservé 13 mois maximum, jamais partagé. Modifiable via « Confidentialité » en bas de page."
+          : "If you don’t answer, you agree (implicit consent) that I record your IP address, approximate location, network provider, a random ID to recognise return visits, what you view here and the text you type into the AI demo. To refuse, click Decline: anything already recorded about you is deleted. Kept 13 months at most, never shared. Change your mind via “Privacy” in the footer."}
       </p>
       <div className="consent-actions">
         <button type="button" onClick={() => choose("no")}>{fr ? "Refuser" : "Decline"}</button>

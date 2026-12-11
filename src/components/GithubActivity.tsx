@@ -97,7 +97,8 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
   const showTip = (e: React.PointerEvent | React.FocusEvent, day: Day) => {
     const r = box.current?.getBoundingClientRect();
     const t = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (r) setTip({ x: t.left - r.left + t.width / 2, y: t.top - r.top, day });
+    // keep the tooltip (about 180 px wide) inside the card on narrow screens
+    if (r) setTip({ x: Math.min(Math.max(t.left - r.left + t.width / 2, 92), r.width - 92), y: t.top - r.top, day });
   };
   const label = (day: Day) => `${day.count} ${day.count === 1 ? (fr ? "contribution" : "contribution") : fr ? "contributions" : "contributions"} · ${fmtDay(day.date, language)}`;
 
@@ -110,8 +111,8 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
 
       <div className={`gh-card${state === "loading" ? " is-loading" : ""}`} ref={box}>
         <div className="gh-head">
-          <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer">@{GITHUB_USER} ↗</a>
-          <span className="gh-live"><i /> {state === "ok" && data ? (fr ? "En direct · mis à jour " : "Live · updated ") + new Date(data.fetched).toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "short" }) : state === "loading" ? (fr ? "Chargement…" : "Loading…") : fr ? "Indisponible" : "Unavailable"}</span>
+          <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer"><span className="gh-prompt">$ git log --author</span> @{GITHUB_USER} ↗</a>
+          <span className="gh-live"><i /> {state === "ok" && data ? (fr ? "en direct · mis à jour " : "live · updated ") + new Date(data.fetched).toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "short" }) : state === "loading" ? (fr ? "chargement…" : "loading…") : fr ? "indisponible" : "unavailable"}</span>
         </div>
 
         {state === "error" && (
@@ -136,16 +137,17 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
             <div className="gh-scroll" ref={scroller}>
               <div className={`gh-map${revealed ? " in" : ""}`} ref={mapRef} style={{ ["--cols" as any]: weeks.length }} onPointerLeave={() => setTip(null)}>
                 <div className="gh-months">
-                  {months.map((m) => <span key={m.col + m.label} style={{ gridColumn: m.col + 1 }}>{m.label}</span>)}
+                  {months.map((m) => <span key={m.col + m.label} style={{ gridColumn: m.col + 2 }}>{m.label}</span>)}
                 </div>
                 <div className="gh-grid" role="img" aria-label={fr ? "Calendrier des contributions GitHub" : "GitHub contributions calendar"}>
+                  {(fr ? ["", "lun", "", "mer", "", "ven", ""] : ["", "Mon", "", "Wed", "", "Fri", ""]).map((l, ri) => <span key={ri} className="gh-wd" style={{ gridColumn: 1, gridRow: ri + 1 }}>{l}</span>)}
                   {weeks.map((col, ci) =>
                     col.map((day, ri) =>
                       day ? (
                         <button
                           key={day.date}
                           className={`gh-cell l${day.level}`}
-                          style={{ gridColumn: ci + 1, gridRow: ri + 1 }}
+                          style={{ gridColumn: ci + 2, gridRow: ri + 1 }}
                           aria-label={label(day)}
                           onPointerEnter={(e) => showTip(e, day)}
                           onFocus={(e) => showTip(e, day)}

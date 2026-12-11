@@ -20,7 +20,7 @@ const KEEP_MONTHS = 13;          // rows older than this are deleted by purgeOld
 const HEAD = ['first seen', 'last seen', 'visit id', 'IP', 'city', 'region', 'country', 'network / company',
   'referrer', 'landing page', 'language', 'theme', 'device', 'screen', 'timezone',
   'time on site (s)', 'max scroll %', 'sections viewed', 'projects opened', 'links clicked', 'updates',
-  'consent', 'link tag', 'visitor id', 'visit #', 'first visit', 'contact form sent', 'time per project', 'neural net'];
+  'consent', 'link tag', 'visitor id', 'visit #', 'first visit', 'contact form sent', 'time per project', 'AI demo'];
 const COL = Object.fromEntries(HEAD.map((h, i) => [h, i]));
 
 function sheet_() {
@@ -70,7 +70,7 @@ function doPost(e) {
       'links clicked': clean_(d.links, 1000),
       'contact form sent': Number(d.contact) > 0 ? 'yes' : '',
       'time per project': clean_(d.projectTimes, 500),
-      'neural net': clean_(d.lab, 300),
+      'AI demo': clean_(d.lab, 600),
     };
     const identity = {   // sent with "yes" and "implied"
       'IP': clean_(d.ip, 64), 'city': clean_(d.city), 'region': clean_(d.region), 'country': clean_(d.country),
