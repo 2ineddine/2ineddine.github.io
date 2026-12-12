@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { trackEvent } from "../lib/tracking";
 import ProjectCover from './ProjectCover';
 import { isTouch, PROJECTS } from '../data/site';
 import { PROJECT_CONTENT } from '../data/projects';
@@ -43,7 +44,7 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
         <h1><Accent>{isFrench ? 'Projets personnels' : 'Personal Projects'}</Accent></h1>
         <div className="pj-filters" role="tablist" aria-label={isFrench ? 'Filtrer les projets' : 'Filter projects'}>
             {filters.map(([key, label]) => (
-                <button key={key} role="tab" aria-selected={filter === key} className={filter === key ? 'on' : ''} onClick={() => setFilter(key)}>
+                <button key={key} role="tab" aria-selected={filter === key} className={filter === key ? 'on' : ''} onClick={() => { setFilter(key); trackEvent('filter', `projects: ${key}`); }}>
                     {label}
                 </button>
             ))}

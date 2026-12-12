@@ -9,9 +9,13 @@
  *
  * NOTE: implied consent is not valid consent under GDPR / CNIL rules for a public site.
  *
- * Collected in memory from page load: link tag (?ref=...), sections viewed, scroll depth, time on site,
- * projects opened, seconds each project card was on screen, links clicked, contact-form sends,
- * use of the mini-AI demo (views opened, sentences generated, text typed into it).
+ * Collected in memory from page load: link tag (?ref=...), traffic source (LinkedIn, Google, Indeed...), sections
+ * viewed and seconds spent on each, the section the visitor left from, scroll depth, time on site and active time
+ * (tab in front and used in the last minute), projects opened and seconds on each card, links clicked, email
+ * copied, contact-form sends, skills explored (competency map, languages graph), filters used, language/theme
+ * switches, use of the mini-AI demo (views opened, sentences generated, text typed into it), and how fast the
+ * page loaded (server response, first paint, largest paint). Everything rides on one 1-second timer and passive
+ * listeners: nothing extra is downloaded and nothing runs while the tab is hidden.
  * Data goes to a Google Apps Script web app writing one row per visit (tracking/google-apps-script.gs).
  * Owner opt-out: open the site once with ?notrack  (undo with ?track).
  */
@@ -47,8 +51,17 @@ const sections: string[] = [];
 const projects: string[] = [];
 const links: string[] = [];
 const projectSeconds: Record<string, number> = {};
+const sectionSeconds: Record<string, number> = {};
+const skills: string[] = [];
+const filters: string[] = [];
+const switches: string[] = [];
+const perf: { ttfb?: number; fcp?: number; lcp?: number } = {};
 const lab = { tabs: [] as string[], generations: 0, questions: [] as string[], resets: 0 };
 let contactSent = 0;
+let emailCopies = 0;
+let activeSeconds = 0;
+let lastInput = Date.now();
+let currentSection = "";
 let maxScroll = 0;
 let collecting = false;
 let started = false;
@@ -112,6 +125,28 @@ function readRef(): string {
   return tag || ss.get(REF_KEY) || "";
 }
 
+/** Where the visit came from, in plain words (the raw referrer is kept too). */
+function sourceOf(): string {
+  const q = new URLSearchParams(window.location.search);
+  const utm = (q.get("utm_source") || "").toLowerCase();
+  const ref = document.referrer;
+  let host = "";
+  try { host = ref ? new URL(ref).hostname.replace(/^www\./, "") : ""; } catch { host = ref.slice(0, 40); }
+  const h = (utm || host || "").toLowerCase();
+  const rules: [RegExp, string][] = [
+    [/linkedin|lnkd\.in/, "LinkedIn"], [/indeed/, "Indeed"], [/welcometothejungle|wttj/, "Welcome to the Jungle"],
+    [/apec/, "APEC"], [/hellowork/, "HelloWork"], [/glassdoor/, "Glassdoor"], [/francetravail|pole-emploi/, "France Travail"],
+    [/github/, "GitHub"], [/kaggle/, "Kaggle"], [/google\./, "Google search"], [/bing\./, "Bing"], [/duckduckgo/, "DuckDuckGo"],
+    [/qwant/, "Qwant"], [/ecosia/, "Ecosia"], [/mail\.google|outlook|office|live\.com|yahoo|proton/, "Webmail"],
+    [/t\.co$|twitter|x\.com/, "X / Twitter"], [/facebook|fb\.com/, "Facebook"], [/teams\.|slack/, "Teams / Slack"],
+  ];
+  for (const [re, name] of rules) if (re.test(h)) return name;
+  if (/^android-app:\/\/com\.linkedin/.test(ref)) return "LinkedIn";
+  if (host === window.location.hostname) return "Same site";
+  if (h) return h.slice(0, 40);
+  return "Direct (typed, bookmark, email or PDF)";
+}
+
 /** Return visits (only with consent): random ID kept in this browser, visit number, date of first visit. */
 function visitorInfo(): Record<string, string | number> {
   let id = ls.get(VISITOR_KEY);
@@ -149,11 +184,14 @@ async function lookupGeo(): Promise<Record<string, string>> {
   return {};
 }
 
-const projectTimes = () => Object.entries(projectSeconds)
+const secondsList = (m: Record<string, number>) => Object.entries(m)
   .filter(([, s]) => s >= 2)
   .sort((a, b) => b[1] - a[1])
   .map(([id, s]) => `${id} ${s}s`)
   .join(", ");
+const projectTimes = () => secondsList(projectSeconds);
+const loadText = () => [perf.lcp != null ? `LCP ${perf.lcp}` : "", perf.fcp != null ? `FCP ${perf.fcp}` : "",
+  perf.ttfb != null ? `server ${perf.ttfb}` : ""].filter(Boolean).join(" · ");
 
 const labSummary = () => [
   lab.tabs.length ? `views: ${lab.tabs.join(", ")}` : "",
@@ -189,6 +227,16 @@ function send(kind: "visit" | "update") {
     links: links.join(", "),
     contact: contactSent,
     lab: labSummary(),
+    source: sourceOf(),
+    emailCopies,
+    skills: skills.join(", "),
+    filters: filters.join(", "),
+    sectionTimes: secondsList(sectionSeconds),
+    lastSection: currentSection,
+    active: activeSeconds,
+    switches: switches.join(", "),
+    load: loadText(),
+    lcp: perf.lcp ?? "",
   });
 }
 
@@ -202,14 +250,17 @@ async function start() {
   send("visit");
 }
 
-export type TrackEvent = "contact" | "lab-tab" | "lab-generate" | "lab-ask" | "lab-reset";
+export type TrackEvent = "contact" | "email-copy" | "skill" | "filter" | "lab-tab" | "lab-generate" | "lab-ask" | "lab-reset";
 
-/** Records a meaningful action. A contact-form send is sent right away (strongest interest signal). */
+/** Records a meaningful action. A contact-form send or an email copy is sent right away (strongest interest signals). */
 export function trackEvent(e: TrackEvent, value = "") {
   if (e === "lab-tab") pushUnique(lab.tabs, value);
   else if (e === "lab-generate") lab.generations += 1;
   else if (e === "lab-ask") { if (lab.questions.length < 10) pushUnique(lab.questions, value); }
   else if (e === "lab-reset") lab.resets += 1;
+  else if (e === "skill") { if (skills.length < 30) pushUnique(skills, value); }
+  else if (e === "filter") { if (filters.length < 20) pushUnique(filters, value); }
+  else if (e === "email-copy") { emailCopies += 1; send("update"); }
   else { contactSent += 1; send("update"); }
 }
 
@@ -222,8 +273,13 @@ export function initTracking() {
   collecting = true;
   readRef();
 
+  // "active" = the visitor did something in the last minute (setting a number is all these listeners do)
+  const touch = () => { lastInput = Date.now(); };
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach((t) => window.addEventListener(t, touch, { passive: true }));
+
   let pending = 0;
   const onScroll = () => {
+    lastInput = Date.now();
     if (pending) return;
     pending = window.setTimeout(() => {
       pending = 0;
@@ -239,10 +295,19 @@ export function initTracking() {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // Seconds each project card is at least half on screen while the tab is visible.
+  // One timer for every "seconds" figure: active time, seconds per section (the one across the middle of the
+  // screen, which is also where the visitor left from), and seconds each project card is at least half on screen.
   window.setInterval(() => {
     if (document.visibilityState !== "visible") return;
+    if (Date.now() - lastInput < 60000) activeSeconds += 1;
     const vw = window.innerWidth, vh = window.innerHeight;
+    let here = "";
+    for (const id of SECTION_IDS) {
+      const r = document.getElementById(id)?.getBoundingClientRect();
+      if (r && r.top < vh / 2 && r.bottom > vh / 2) { here = id; break; }
+    }
+    if (!here && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) here = "footer";
+    if (here) { sectionSeconds[here] = (sectionSeconds[here] || 0) + 1; currentSection = here; }
     document.querySelectorAll<HTMLElement>("article[id^='project-']").forEach((el) => {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -265,6 +330,28 @@ export function initTracking() {
     }
   }, { capture: true, passive: true });
   window.addEventListener("project-focus", (e) => pushUnique(projects, (e as CustomEvent<{ id: string }>).detail?.id || ""));
+
+  // Language / theme switches, read from the page itself (no component has to report them).
+  const html = document.documentElement;
+  let seen = { lang: html.lang, theme: html.dataset.theme || "dark" };
+  new MutationObserver(() => {
+    const now = { lang: html.lang, theme: html.dataset.theme || "dark" };
+    if (now.lang !== seen.lang && switches.length < 20) switches.push(`language → ${now.lang}`);
+    if (now.theme !== seen.theme && switches.length < 20) switches.push(`theme → ${now.theme}`);
+    seen = now;
+  }).observe(html, { attributes: true, attributeFilter: ["lang", "data-theme"] });
+
+  // How fast the page appeared for this visitor (browser timings, nothing extra measured or downloaded).
+  try {
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (nav && nav.responseStart > 0) perf.ttfb = Math.round(nav.responseStart);
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) if (e.name === "first-contentful-paint") perf.fcp = Math.round(e.startTime);
+    }).observe({ type: "paint", buffered: true });
+    new PerformanceObserver((list) => {
+      const all = list.getEntries(); if (all.length) perf.lcp = Math.round(all[all.length - 1].startTime);
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  } catch { /* older browser: no timings */ }
 
   // Final numbers (time on site, scroll depth, what was opened) when the tab is hidden or closed.
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") send("update"); });

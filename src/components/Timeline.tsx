@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { trackEvent } from "../lib/tracking";
 import { FaIcon } from "./icons";
 import { faBriefcase, faGraduationCap } from "./iconData";
 import { logos, Logo } from "../assets/images";
@@ -142,7 +143,7 @@ function Timeline({ language = "en" }: { language?: "en" | "fr" }) {
 
       <div className="jr-filters" role="tablist">
         {(["all", "work", "edu"] as const).map((f) => (
-          <button key={f} role="tab" aria-selected={filter === f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}>
+          <button key={f} role="tab" aria-selected={filter === f} className={filter === f ? "on" : ""} onClick={() => { setFilter(f); trackEvent("filter", `journey: ${f}`); }}>
             {f === "all" ? (fr ? "Tout" : "All") : f === "work" ? (fr ? "Expérience" : "Work") : fr ? "Formation" : "Education"}
           </button>
         ))}

@@ -1,4 +1,5 @@
 import React, { ReactNode, useMemo, useState } from "react";
+import { trackEvent } from "../lib/tracking";
 import { SiPython, SiC, SiCplusplus, SiSharp, SiGnubash, SiR } from "react-icons/si";
 import { FaIcon } from "./icons";
 import { FaDef, faBrain, faDatabase, faGears, faLaptopCode, faMicrochip, faTerminal } from "./iconData";
@@ -47,7 +48,7 @@ function ProgrammingLanguages({ language = "en" }: { language?: "en" | "fr" }) {
           nodes={nodes}
           links={links}
           selected={selected}
-          onSelect={setSelected}
+          onSelect={(id: string) => { setSelected(id); trackEvent("skill", LANGS.find((l) => l.id === id)?.name || id); }}
           ariaLabel={fr ? "Constellation interactive des langages" : "Interactive languages constellation"}
           hint={fr ? "Glisser · Survoler · Cliquer" : "Drag · Hover · Click"}
           height={520}

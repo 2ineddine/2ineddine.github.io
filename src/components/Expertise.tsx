@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { FaIcon } from "./icons";
 import { FaDef, faBrain, faDocker, faEye, faRobot, faWaveSquare } from "./iconData";
 import NeuralGraph, { GLink, GNode } from "./NeuralGraph";
-import { SHARED, STACKS, slug } from "../data/skills";
+import { SHARED, STACKS, TOOL_LABEL, slug } from "../data/skills";
+import { trackEvent } from "../lib/tracking";
 import { scrollToId } from "../data/site";
 import "../assets/styles/Expertise.scss";
 import Accent from "./Accent";
@@ -98,6 +99,7 @@ function Expertise({ language = "en" }: { language?: "en" | "fr" }) {
   const selectedId = sel.leaf ?? sel.hub;
 
   const select = (id: string) => {
+    trackEvent("skill", TOOL_LABEL[id] || HUBS.find((h) => h.id === id)?.short.en || id);
     if (HUBS.some((h) => h.id === id)) setSel({ hub: id, leaf: null });
     else setSel((s) => ({ hub: leafHubs[id].includes(s.hub) ? s.hub : leafHubs[id][0], leaf: id }));
   };

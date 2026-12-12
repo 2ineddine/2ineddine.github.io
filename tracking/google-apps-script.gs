@@ -6,6 +6,9 @@
  * consent column: "yes" = clicked Accept, "implied" = did not answer the banner (counted as consent).
  * A visitor who clicks Decline sends a "withdraw" message: their rows are deleted.
  *
+ * v4 adds: source, email copied (with an alert), skills explored, filters used, time per section, left from,
+ * active time, language/theme switches, page load. New columns are added at the end automatically.
+ *
  * After pasting this code: run installTriggers once (weekly summary + monthly clean-up), then
  * Deploy > Manage deployments > pencil > Version: New version > Deploy.  Setup: see tracking/README.md.
  */
@@ -13,6 +16,7 @@
 const SHEET_NAME = 'Visits';
 const EMAIL_EACH_VISIT = true;   // one email per new visit (Apps Script quota: ~100 emails/day)
 const EMAIL_CONTACT = true;      // email when a visitor sends the contact form (with who they are)
+const EMAIL_COPY = true;         // email when a visitor copies your email address (they are about to write)
 const EMAIL_WEEKLY = true;       // Monday-morning summary of the last 7 days (needs installTriggers)
 const KEEP_MONTHS = 13;          // rows older than this are deleted by purgeOld()
 
@@ -20,7 +24,9 @@ const KEEP_MONTHS = 13;          // rows older than this are deleted by purgeOld
 const HEAD = ['first seen', 'last seen', 'visit id', 'IP', 'city', 'region', 'country', 'network / company',
   'referrer', 'landing page', 'language', 'theme', 'device', 'screen', 'timezone',
   'time on site (s)', 'max scroll %', 'sections viewed', 'projects opened', 'links clicked', 'updates',
-  'consent', 'link tag', 'visitor id', 'visit #', 'first visit', 'contact form sent', 'time per project', 'AI demo'];
+  'consent', 'link tag', 'visitor id', 'visit #', 'first visit', 'contact form sent', 'time per project', 'AI demo',
+  'source', 'email copied', 'skills explored', 'filters used', 'time per section', 'left from', 'active time (s)',
+  'switches', 'page load (ms)'];
 const COL = Object.fromEntries(HEAD.map((h, i) => [h, i]));
 
 function sheet_() {
@@ -71,6 +77,15 @@ function doPost(e) {
       'contact form sent': Number(d.contact) > 0 ? 'yes' : '',
       'time per project': clean_(d.projectTimes, 500),
       'AI demo': clean_(d.lab, 600),
+      'source': clean_(d.source, 60),
+      'email copied': Number(d.emailCopies) > 0 ? 'yes' : '',
+      'skills explored': clean_(d.skills, 600),
+      'filters used': clean_(d.filters, 300),
+      'time per section': clean_(d.sectionTimes, 500),
+      'left from': clean_(d.lastSection, 40),
+      'active time (s)': Number(d.active) || 0,
+      'switches': clean_(d.switches, 300),
+      'page load (ms)': clean_(d.load, 80),
     };
     const identity = {   // sent with "yes" and "implied"
       'IP': clean_(d.ip, 64), 'city': clean_(d.city), 'region': clean_(d.region), 'country': clean_(d.country),
@@ -82,8 +97,9 @@ function doPost(e) {
       const r = hit.getRow();
       const row = sh.getRange(r, 1, 1, HEAD.length).getValues()[0];
       const hadContact = row[COL['contact form sent']] === 'yes';
+      const hadCopy = row[COL['email copied']] === 'yes';
       const hadOrg = !!row[COL['network / company']];
-      Object.keys(behaviour).forEach((k) => { row[COL[k]] = behaviour[k]; });
+      Object.keys(behaviour).forEach((k) => { if (behaviour[k] !== '' || !row[COL[k]]) row[COL[k]] = behaviour[k]; });
       if (consent !== 'anonymous') {
         if (consent === 'yes' || row[COL['consent']] !== 'yes') row[COL['consent']] = consent;
         Object.keys(identity).forEach((k) => { if (identity[k] !== '' && !row[COL[k]]) row[COL[k]] = identity[k]; });
@@ -93,6 +109,7 @@ function doPost(e) {
       row[COL['updates']] = (Number(row[COL['updates']]) || 0) + 1;
       sh.getRange(r, 1, 1, HEAD.length).setValues([row]);
       if (!hadContact && behaviour['contact form sent']) alerts.push('contact');
+      if (!hadCopy && behaviour['email copied']) alerts.push('copy');
     } else {
       const row = HEAD.map(() => '');
       Object.assign(row, {
@@ -106,6 +123,7 @@ function doPost(e) {
       sh.appendRow(row);
       alerts.push('visit');
       if (behaviour['contact form sent']) alerts.push('contact');
+      if (behaviour['email copied']) alerts.push('copy');
     }
     alerts.forEach((kind) => notify_(kind, d, consent));
   } catch (err) {
@@ -137,9 +155,13 @@ function who_(d, consent) {
 function notify_(kind, d, consent) {
   if (kind === 'visit' && !EMAIL_EACH_VISIT) return;
   if (kind === 'contact' && !EMAIL_CONTACT) return;
+  if (kind === 'copy' && !EMAIL_COPY) return;
   try {
+    const opt = (label, v) => (v ? label + v : null);
     const lines = [
       kind === 'contact' ? 'This visitor just sent you a message through the contact form (see your Outlook inbox).\n' : null,
+      kind === 'copy' ? 'This visitor just copied your email address: a message may be on its way.\n' : null,
+      'Source: ' + (d.source || '-'),
       'Link tag: ' + (d.ref || '- (no ?ref= in the link)'),
       'Consent: ' + (consent === 'yes' ? 'accepted' : consent === 'implied' ? 'implied (did not answer the banner)' : 'anonymous'),
       'Network / company: ' + (d.org || '-'),
@@ -150,10 +172,17 @@ function notify_(kind, d, consent) {
       'Device: ' + (d.device || '-') + (d.screen ? '  (' + d.screen + ')' : ''),
       'Language: ' + (d.lang || '-'),
       d.projectTimes ? 'Time per project: ' + d.projectTimes : null,
+      opt('Time per section: ', d.sectionTimes),
+      opt('Skills explored: ', d.skills),
+      opt('Filters used: ', d.filters),
+      Number(d.active) ? 'Active time: ' + d.active + ' s of ' + (Number(d.duration) || 0) + ' s on the site' : null,
+      opt('Left from: ', d.lastSection),
+      opt('Switched: ', d.switches),
+      opt('Page load (ms): ', d.load),
       '',
       'All visits: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
     ].filter((l) => l !== null);
-    const subject = (kind === 'contact' ? 'Portfolio CONTACT from: ' : 'Portfolio visit: ') + who_(d, consent);
+    const subject = (kind === 'contact' ? 'Portfolio CONTACT from: ' : kind === 'copy' ? 'Portfolio: email COPIED by ' : 'Portfolio visit: ') + who_(d, consent);
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, lines.join('\n'));
   } catch (err) {
     console.error(err);   // a mail problem must never stop the visit being recorded
@@ -186,6 +215,12 @@ function weeklySummary() {
   const times = rows.map((r) => Number(r[COL['time on site (s)']]) || 0).sort((a, b) => a - b);
   const median = times.length ? times[Math.floor(times.length / 2)] : 0;
   const contacts = rows.filter((r) => r[COL['contact form sent']] === 'yes');
+  const copies = rows.filter((r) => r[COL['email copied']] === 'yes');
+  const med = (arr) => { const a = arr.filter((x) => x > 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+  const activeMedian = med(rows.map((r) => Number(r[COL['active time (s)']]) || 0));
+  const lcpMedian = med(rows.map((r) => { const m = String(r[COL['page load (ms)']] || '').match(/LCP (\d+)/); return m ? Number(m[1]) : 0; }));
+  const skillCount = {};
+  rows.forEach((r) => String(r[COL['skills explored']] || '').split(',').forEach((x) => { const k = x.trim(); if (k) skillCount[k] = (skillCount[k] || 0) + 1; }));
   const label = (r) => (r[COL['network / company']] || 'anonymous') + (r[COL['link tag']] ? ' (tag ' + r[COL['link tag']] + ')' : '');
 
   const body = [
@@ -194,8 +229,19 @@ function weeklySummary() {
     'Visits: ' + rows.length + '  (' + accepted + ' accepted, ' + (full.length - accepted) + ' implied, ' + (rows.length - full.length) + ' anonymous)',
     'Distinct visitors: ' + visitors.size,
     'Return visits: ' + returning.length + (returning.length ? '  -> ' + returning.map((r) => label(r) + ' #' + r[COL['visit #']]).slice(0, 8).join(', ') : ''),
-    'Median time on site: ' + median + ' s',
+    'Median time on site: ' + median + ' s  (median active time: ' + activeMedian + ' s)',
     'Contact-form messages: ' + contacts.length + (contacts.length ? '  -> ' + contacts.map(label).join(', ') : ''),
+    'Email copied: ' + copies.length + (copies.length ? '  -> ' + copies.map(label).join(', ') : ''),
+    'Median page load (largest paint): ' + (lcpMedian ? lcpMedian + ' ms' : '-'),
+    '',
+    'Sources:',
+    list(count('source')),
+    '',
+    'Where visitors left from:',
+    list(count('left from')),
+    '',
+    'Most explored skills:',
+    list(Object.entries(skillCount).sort((a, b) => b[1] - a[1])),
     '',
     'Link tags (which application/link brought them):',
     list(count('link tag')),
@@ -235,7 +281,7 @@ function doGet() {
     let weekly;
     try { weekly = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'weeklySummary') ? 'on' : 'off - run installTriggers once in the editor'; }
     catch (err) { weekly = 'unknown - run installTriggers once in the editor'; }
-    return ContentService.createTextOutput('ok v3 - visits go to the "' + SHEET_NAME + '" tab of "' + ss.getName() + '" - email alerts: ' + mail + ' - weekly summary: ' + weekly);
+    return ContentService.createTextOutput('ok v4 - visits go to the "' + SHEET_NAME + '" tab of "' + ss.getName() + '" - email alerts: ' + mail + ' - weekly summary: ' + weekly);
   } catch (err) {
     return ContentService.createTextOutput('error: ' + err);
   }
