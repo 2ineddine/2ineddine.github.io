@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { GITHUB, GITHUB_USER } from "../data/site";
 import "../assets/styles/GithubActivity.scss";
+import Accent from "./Accent";
 
 type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 type Payload = { total: number; days: Day[]; fetched: number };
@@ -104,11 +105,7 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
 
   return (
     <section className="gh">
-      <h1>{fr ? "Activité GitHub" : "GitHub Activity"}</h1>
-      <p className="skills-lead">
-        {fr ? "Mon historique de code en direct : chaque case est un jour, plus elle est vive, plus j'ai contribué." : "My coding history, live: every square is a day — the brighter it is, the more I shipped."}
-      </p>
-
+      <h1><Accent>{fr ? "Activité GitHub" : "GitHub Activity"}</Accent></h1>
       <div className={`gh-card${state === "loading" ? " is-loading" : ""}`} ref={box}>
         <div className="gh-head">
           <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer"><span className="gh-prompt">$ git log --author</span> @{GITHUB_USER} ↗︎</a>

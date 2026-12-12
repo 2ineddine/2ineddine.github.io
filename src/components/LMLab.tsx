@@ -28,8 +28,6 @@ const PROFILE_SAMPLE: Record<Lang, string> = {
   en: "Motor pricing on 678k French policies with GLMs and LightGBM.",
   fr: "Tarification automobile sur 678 000 contrats avec des GLM et LightGBM.",
 };
-// decorative only, and hidden on phones (.emo)
-const TAB_ICON: Record<Tab, string> = { write: "✍", read: "🧩" };
 const GEN_TOKENS = 20;
 const STEP_MS = 300;     // average pause per word piece: long enough to watch the guesses race
 const IDLE_MS = 10000;   // the self-running demos resume this long after the visitor's last action
@@ -357,7 +355,7 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
       <div className="lm-tabs" role="tablist">
         {(["write", "read"] as Tab[]).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={t === tab}
-            className={`${t === tab ? "on" : ""}${seen.includes(t) ? "" : " fresh"}`} onClick={() => pickTab(t)}><span className="emo" aria-hidden="true">{TAB_ICON[t]} </span>{L.tabs[t]}</button>
+            className={`${t === tab ? "on" : ""}${seen.includes(t) ? "" : " fresh"}`} onClick={() => pickTab(t)}>{L.tabs[t]}</button>
         ))}
       </div>
 
@@ -367,7 +365,7 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
             <form className="lm-own" onSubmit={submitCustom}>
               <input ref={ownInput} value={custom} maxLength={120} placeholder={L.own} aria-label={L.own} spellCheck={false}
                 disabled={!ready} onChange={(e) => typeCustom(e.target.value)} />
-              <button type="submit" className="lm-btn" disabled={!ready || !custom.trim()}><span className="emo" aria-hidden="true">▶ </span>{L.go}</button>
+              <button type="submit" className="lm-btn" disabled={!ready || !custom.trim()}>{L.go}</button>
             </form>
 
             <div className={`lm-out${ready || base ? "" : " waiting"}`} aria-live="polite">

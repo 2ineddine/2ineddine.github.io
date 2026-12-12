@@ -18,8 +18,7 @@ function Footer({ language = "en" }: { language?: "en" | "fr" }) {
     <footer className="ft">
       <div className="ft-top">
         <div>
-          <span className="gx-kicker">{fr ? "Une idée, un projet ?" : "Got something in mind?"}</span>
-          <p className="ft-cta">{fr ? "Construisons quelque chose qui compte." : "Let’s build something that matters."}</p>
+          <p className="ft-cta">{fr ? <>Disponible pour un <em className="ttl-em">CDI</em> en data science et IA.</> : <>Open to <em className="ttl-em">full-time</em> roles in data science and AI.</>}</p>
           <CopyEmail language={language} />
         </div>
         <div className="ft-links">

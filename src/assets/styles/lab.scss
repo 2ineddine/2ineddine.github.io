@@ -60,10 +60,6 @@
 .nav-drawer-n { font-family: var(--font-mono); color: var(--accent) !important; }
 
 /* ---------- Ticker ---------- */
-.main-container .mq { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.main-container .mq-row button { border-radius: 3px; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; text-transform: lowercase; color: var(--muted); background: transparent; border-color: var(--line); }
-.main-container .mq-row button:hover { color: var(--text); border-color: var(--line-strong); }
-.main-container .mq-row button i { border-radius: 1px; background: var(--accent); }
 
 /* ---------- Sections: one background, hairlines between ---------- */
 .main-container .lazy-section { border-top: 1px solid var(--line); }
@@ -74,27 +70,14 @@
   padding-top: clamp(56px, 7vw, 96px) !important; padding-bottom: clamp(56px, 7vw, 96px) !important;
 }
 
-/* Section headings with a notebook cell label above: "In [2]: projects" */
+/* Section headings */
 .main-container .lazy-section .reveal h1, .main-container .certifications-section .section-eyebrow {
   font-family: var(--font-heading) !important; font-size: clamp(2rem, 4.2vw, 3.1rem) !important; font-weight: 600 !important;
   line-height: 1.05; letter-spacing: -.045em !important; text-transform: none; color: var(--text) !important;
 }
-.main-container .lazy-section .reveal h1::before, .main-container .certifications-section .section-eyebrow::before {
-  content: 'In [ ]:'; display: block; width: auto; height: auto; margin: 0 0 14px; padding: 0; border-radius: 0; background: none;
-  font-family: var(--font-mono); font-size: .8rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-transform: none; color: var(--accent);
-}
-.main-container #projects.lazy-section .reveal h1::before { content: 'In [2]:  projects'; }
-.main-container #activity.lazy-section .reveal h1::before { content: 'In [3]:  github.activity()'; }
-.main-container #expertise.lazy-section .reveal h1::before { content: 'In [4]:  skills.graph()'; }
-.main-container #history.lazy-section .reveal h1::before { content: 'In [5]:  journey'; }
-.main-container #languages.lazy-section .reveal h1::before { content: 'In [6]:  languages'; }
-.main-container #certifications .certifications-section .section-eyebrow::before { content: 'In [7]:  certifications'; }
-.main-container #programming-languages.lazy-section .reveal h1::before { content: 'In [8]:  toolbox'; }
-.main-container #contact.lazy-section .reveal h1::before { content: 'In [9]:  contact'; }
-html[lang='fr'] .main-container #projects.lazy-section .reveal h1::before { content: 'In [2]:  projets'; }
-html[lang='fr'] .main-container #history.lazy-section .reveal h1::before { content: 'In [5]:  parcours'; }
-html[lang='fr'] .main-container #languages.lazy-section .reveal h1::before { content: 'In [6]:  langues'; }
-html[lang='fr'] .main-container #programming-languages.lazy-section .reveal h1::before { content: 'In [8]:  outils'; }
+/* no label above the titles: the serif title stands on its own */
+.main-container .lazy-section .reveal h1::before, .main-container .certifications-section .section-eyebrow::before,
+.main-container h1::before, .main-container h2::before { content: none !important; display: none !important; }
 .main-container .certifications-section .section-eyebrow { display: block; }
 .main-container .skills-lead { color: var(--muted); max-width: 62ch; }
 
@@ -181,9 +164,6 @@ html[lang='fr'] .main-container #programming-languages.lazy-section .reveal h1::
 .main-container .ft-bottom { font-family: var(--font-mono); font-size: .72rem; }
 .main-container .ft-dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 
-/* consent banner in the lab style */
-.main-container .consent { border-radius: 6px; font-family: var(--font-body); }
-.main-container .consent-actions button { border-radius: 3px; font-family: var(--font-mono); font-weight: 400; font-size: .78rem; }
 
 /* ---------- Phones: whole email visible, finger-sized targets, nothing under 11px ---------- */
 @media (max-width: 640px) {
@@ -212,3 +192,35 @@ html[lang='fr'] .main-container #programming-languages.lazy-section .reveal h1::
     mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent);
   }
 }
+
+/* ---------- Display type: Instrument Serif (SIL OFL) for the big titles, the last word in italic ----------
+   Geist stays for reading, Geist Mono for the notebook labels: the serif is only for what should be looked at. */
+.main-container { --font-display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif; }
+.main-container .hero .hero-name,
+.main-container .lazy-section .reveal h1, .main-container .certifications-section .section-eyebrow,
+.main-container .ft-cta, .main-container .ft-mark, .main-container .hero-results b, .main-container .gh-stats strong {
+  font-family: var(--font-display) !important; font-weight: 400 !important; font-synthesis: none;
+}
+.main-container .hero .hero-name { font-size: clamp(3.7rem, 7.6vw, 6.8rem) !important; line-height: .9; letter-spacing: -.022em; }
+.main-container .lazy-section .reveal h1, .main-container .certifications-section .section-eyebrow {
+  font-size: clamp(2.6rem, 5.2vw, 4.1rem) !important; line-height: .98; letter-spacing: -.018em !important;
+}
+.main-container .ft-cta { font-size: clamp(2.1rem, 4.4vw, 3.6rem); line-height: 1; letter-spacing: -.015em; }
+.main-container .ft-mark { font-style: italic; letter-spacing: -.02em; }
+.main-container .hero-results b { font-size: clamp(1.9rem, 2.9vw, 2.6rem); letter-spacing: -.01em; }
+.main-container .gh-stats strong { letter-spacing: -.01em; }
+
+// the accent: the last word of every title, in italic and in the signal colour
+.main-container .ttl-em { font-style: italic; color: var(--accent); padding-right: .06em; }
+.main-container .hero .hero-name .ttl-em { color: var(--text); }   // the name stays quiet: italic alone
+
+// as a section scrolls in, its accent word is "written" from left to right
+@media (prefers-reduced-motion: no-preference) {
+  .main-container .reveal h1 .ttl-em {
+    display: inline-block; clip-path: inset(-25% 100% -25% 0);
+    transition: clip-path 1s cubic-bezier(.2, .7, .1, 1) .3s;
+  }
+  .main-container .reveal.is-in h1 .ttl-em { clip-path: inset(-25% -12% -25% -4%); }
+}
+.main-container .ft-cta { max-width: 19em; text-wrap: balance; }
+.main-container .hero-results b { font-size: clamp(2.4rem, 3.8vw, 3.3rem) !important; line-height: 1; }

@@ -3,8 +3,9 @@ import { FaIcon } from "./icons";
 import { FaDef, faBrain, faDocker, faEye, faRobot, faWaveSquare } from "./iconData";
 import NeuralGraph, { GLink, GNode } from "./NeuralGraph";
 import { SHARED, STACKS, slug } from "../data/skills";
-import { isTouch, scrollToId } from "../data/site";
+import { scrollToId } from "../data/site";
 import "../assets/styles/Expertise.scss";
+import Accent from "./Accent";
 
 type L2 = { en: string; fr: string };
 
@@ -14,8 +15,8 @@ const HUBS: { id: string; icon: FaDef; color: string; short: L2; title: L2; desc
     short: { en: "Deep Learning", fr: "Deep Learning" },
     title: { en: "Deep Learning & Generative Modeling", fr: "Apprentissage profond et modélisation générative" },
     desc: {
-      en: "I design, train, and optimize deep learning models, from convolutional and transformer architectures to modern generative models, emphasizing robust training pipelines, reproducibility, and reliable evaluation.",
-      fr: "Je conçois, entraîne et optimise des modèles d'apprentissage profond, des architectures convolutives et transformeurs aux modèles génératifs modernes, avec un fort accent sur les pipelines d'entraînement robustes, la reproductibilité et l'évaluation fiable.",
+      en: "Training and fine-tuning neural networks: CNNs, transformers, GANs, diffusion and flow-matching models.",
+      fr: "Entraîner et affiner des réseaux de neurones : CNN, transformeurs, GAN, modèles de diffusion et de flow matching.",
     },
     stack: STACKS.dl,
   },
@@ -24,8 +25,8 @@ const HUBS: { id: string; icon: FaDef; color: string; short: L2; title: L2; desc
     short: { en: "Vision", fr: "Vision" },
     title: { en: "Computer Vision & Multimodal Perception", fr: "Vision par ordinateur et perception multimodale" },
     desc: {
-      en: "I develop vision systems for detection, segmentation, tracking, and multimodal perception, combining deep learning with sensor fusion techniques for robust real-time scene understanding.",
-      fr: "Je développe des systèmes de vision pour la détection, la segmentation, le suivi et la perception multimodale, en combinant apprentissage profond et fusion de capteurs pour une compréhension robuste de la scène en temps réel.",
+      en: "Object detection, segmentation and tracking, and fusing camera data with other sensors.",
+      fr: "Détection d'objets, segmentation et suivi, et fusion des images avec d'autres capteurs.",
     },
     stack: STACKS.cv,
   },
@@ -34,8 +35,8 @@ const HUBS: { id: string; icon: FaDef; color: string; short: L2; title: L2; desc
     short: { en: "Audio", fr: "Audio" },
     title: { en: "Audio & Speech Processing", fr: "Traitement audio et vocal" },
     desc: {
-      en: "I build deep learning solutions for speech and audio analysis, including source separation, speech synthesis, and signal processing for intelligent audio applications.",
-      fr: "Je conçois des solutions d'apprentissage profond pour l'analyse de la parole et de l'audio, y compris la séparation de sources, la synthèse vocale et le traitement du signal pour des applications audio intelligentes.",
+      en: "Source separation, speech synthesis and signal processing.",
+      fr: "Séparation de sources, synthèse vocale et traitement du signal.",
     },
     stack: STACKS.audio,
   },
@@ -44,8 +45,8 @@ const HUBS: { id: string; icon: FaDef; color: string; short: L2; title: L2; desc
     short: { en: "MLOps", fr: "MLOps" },
     title: { en: "MLOps & Cloud Infrastructure", fr: "MLOps et infrastructure cloud" },
     desc: {
-      en: "I deploy and scale machine learning systems using containerized environments, automated CI/CD pipelines, experiment tracking, and cloud-native infrastructure for production-ready AI.",
-      fr: "Je déploie et mets à l'échelle les systèmes d'apprentissage automatique à l'aide d'environnements conteneurisés, de pipelines CI/CD automatisés, de suivi d'expériences et d'infrastructures cloud pour des IA prêtes à la production.",
+      en: "Putting models into production: Docker, Kubernetes, CI/CD, experiment tracking and cloud platforms.",
+      fr: "Mettre des modèles en production : Docker, Kubernetes, CI/CD, suivi d'expériences et plateformes cloud.",
     },
     stack: STACKS.mlops,
   },
@@ -54,8 +55,8 @@ const HUBS: { id: string; icon: FaDef; color: string; short: L2; title: L2; desc
     short: { en: "LLMs", fr: "LLM" },
     title: { en: "LLM Engineering & Retrieval Systems", fr: "Ingénierie LLM et systèmes de recherche" },
     desc: {
-      en: "I build retrieval-augmented generation pipelines and intelligent agent systems by combining large language models, vector search, and orchestration frameworks to deliver reliable, domain-specific AI applications.",
-      fr: "Je construis des pipelines de génération augmentée par récupération et des systèmes d'agents intelligents en combinant grands modèles de langage, recherche vectorielle et frameworks d'orchestration pour des applications IA fiables et spécifiques au domaine.",
+      en: "Retrieval-augmented generation and agents built with LangChain and LangGraph, on top of vector search.",
+      fr: "Génération augmentée par recherche (RAG) et agents avec LangChain et LangGraph, sur une recherche vectorielle.",
     },
     stack: STACKS.llm,
   },
@@ -119,13 +120,7 @@ function Expertise({ language = "en" }: { language?: "en" | "fr" }) {
   return (
     <div className="container">
       <div className="skills-container">
-        <h1>{fr ? "Carte des compétences" : "Competency Map"}</h1>
-        <p className="skills-lead">
-          {isTouch()
-            ? (fr ? "Cinq domaines, un seul réseau. Touchez un nœud pour voir ce qu'il relie, puis faites-le glisser pour jouer." : "Five domains, one network. Tap a node to see what it connects, then drag it to play.")
-            : (fr ? "Cinq domaines, un seul réseau. Survolez un nœud pour voir ce qu'il relie, déplacez-le, cliquez pour explorer." : "Five domains, one network. Hover a node to see what it connects, drag it around, click to explore.")}
-        </p>
-
+        <h1><Accent>{fr ? "Carte des compétences" : "Competency Map"}</Accent></h1>
         <div className="gx">
           <NeuralGraph
             nodes={nodes}

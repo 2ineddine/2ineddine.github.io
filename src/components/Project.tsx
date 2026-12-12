@@ -3,6 +3,7 @@ import ProjectCover from './ProjectCover';
 import { isTouch, PROJECTS } from '../data/site';
 import { PROJECT_CONTENT } from '../data/projects';
 import '../assets/styles/Project.scss';
+import Accent from "./Accent";
 
 type Filter = 'all' | 'vision' | 'audio' | 'llm' | 'ml';
 
@@ -39,7 +40,7 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
 
     return(
     <div className="projects-container">
-        <h1>{isFrench ? 'Projets personnels' : 'Personal Projects'}</h1>
+        <h1><Accent>{isFrench ? 'Projets personnels' : 'Personal Projects'}</Accent></h1>
         <div className="pj-filters" role="tablist" aria-label={isFrench ? 'Filtrer les projets' : 'Filter projects'}>
             {filters.map(([key, label]) => (
                 <button key={key} role="tab" aria-selected={filter === key} className={filter === key ? 'on' : ''} onClick={() => setFilter(key)}>

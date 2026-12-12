@@ -1,16 +1,16 @@
 {
   "files": {
-    "main.css": "/static/css/main.be786256.css",
-    "main.js": "/static/js/main.b6d11345.js",
-    "static/js/174.881ec633.chunk.js": "/static/js/174.881ec633.chunk.js",
-    "static/js/288.99468e5f.chunk.js": "/static/js/288.99468e5f.chunk.js",
-    "static/js/257.7d1a44bf.chunk.js": "/static/js/257.7d1a44bf.chunk.js",
-    "static/js/549.13540106.chunk.js": "/static/js/549.13540106.chunk.js",
-    "static/js/269.8ca31728.chunk.js": "/static/js/269.8ca31728.chunk.js",
-    "static/js/648.6df1288e.chunk.js": "/static/js/648.6df1288e.chunk.js",
-    "static/js/498.8310c73b.chunk.js": "/static/js/498.8310c73b.chunk.js",
-    "static/js/760.93e41836.chunk.js": "/static/js/760.93e41836.chunk.js",
-    "static/js/570.fa117105.chunk.js": "/static/js/570.fa117105.chunk.js",
+    "main.css": "/static/css/main.ccb2f63f.css",
+    "main.js": "/static/js/main.7e044281.js",
+    "static/js/174.ccbbc210.chunk.js": "/static/js/174.ccbbc210.chunk.js",
+    "static/js/288.2c60f26a.chunk.js": "/static/js/288.2c60f26a.chunk.js",
+    "static/js/257.e870460a.chunk.js": "/static/js/257.e870460a.chunk.js",
+    "static/js/549.94ea244f.chunk.js": "/static/js/549.94ea244f.chunk.js",
+    "static/js/269.769256ac.chunk.js": "/static/js/269.769256ac.chunk.js",
+    "static/js/729.791b8af8.chunk.js": "/static/js/729.791b8af8.chunk.js",
+    "static/js/498.758dcc52.chunk.js": "/static/js/498.758dcc52.chunk.js",
+    "static/js/760.a16a742f.chunk.js": "/static/js/760.a16a742f.chunk.js",
+    "static/js/570.02b4b059.chunk.js": "/static/js/570.02b4b059.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
     "static/js/872.1940e87c.chunk.js": "/static/js/872.1940e87c.chunk.js",
     "static/js/158.721731d9.chunk.js": "/static/js/158.721731d9.chunk.js",
@@ -38,14 +38,14 @@
     "static/media/sorbonne-logo.webp": "/static/media/sorbonne-logo.de2ff7ae4580ef91025e.webp",
     "static/media/google-logo.webp": "/static/media/google-logo.c1dafd8828a6deb451f0.webp",
     "static/media/ibm-logo.webp": "/static/media/ibm-logo.fc25896f2c68eec579c6.webp",
-    "static/media/lyon1-logo.webp": "/static/media/lyon1-logo.10dbd74752eea2dfc583.webp",
     "index.html": "/index.html",
+    "static/media/lyon1-logo.webp": "/static/media/lyon1-logo.10dbd74752eea2dfc583.webp",
     "static/media/duke-logo.webp": "/static/media/duke-logo.5730b27fe8cfd6cd4976.webp",
     "static/media/orange-logo.webp": "/static/media/orange-logo.a3ba7e8d78fc54e0fd39.webp",
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.be786256.css",
-    "static/js/main.b6d11345.js"
+    "static/css/main.ccb2f63f.css",
+    "static/js/main.7e044281.js"
   ]
 }

@@ -299,7 +299,6 @@ export default function NeuralGraph({
       onPointerLeave={() => api.current?.pointer(null, null)}
     >
       <canvas ref={canvas} className="ng-canvas" aria-hidden="true" />
-      <div className="ng-badge"><i /> LIVE</div>
       {hint && <div className="ng-hint">{hint}</div>}
       {nodes.map((n) => {
         const dim = active && !active.has(n.id);

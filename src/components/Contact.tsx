@@ -7,13 +7,14 @@ import CopyEmail from './CopyEmail';
 import { EMAIL } from '../data/site';
 import TextField from '@mui/material/TextField';
 import { trackEvent } from '../lib/tracking';
+import Accent from "./Accent";
 
 function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
   const isFrench = language === 'fr';
 
   const copy = isFrench ? {
-    title: 'Contactez-moi',
-    description: 'Vous avez un projet en tête ? Travaillons ensemble et concrétisons-le !',
+    title: 'Me contacter',
+    description: 'Pour un poste en data science ou en IA, ou une question sur un projet : écrivez-moi, je réponds rapidement.',
     name: 'Votre nom',
     namePlaceholder: 'Comment vous appelez-vous ?',
     email: 'Email / Téléphone',
@@ -27,8 +28,8 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     success: 'Votre message a été envoyé.',
     failure: 'Le service d\'email n\'est pas configuré. Ajoutez les identifiants EmailJS dans votre fichier .env.',
   } : {
-    title: 'Contact Me',
-    description: 'Got a project waiting to be realized? Let\'s collaborate and make it happen!',
+    title: 'Get in touch',
+    description: 'For a data science or AI role, or a question about one of my projects: write to me, I reply quickly.',
     name: 'Your Name',
     namePlaceholder: 'What\'s your name?',
     email: 'Email / Phone',
@@ -107,7 +108,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     <div>
       <div className="items-container">
         <div className="contact_wrapper">
-          <h1>{copy.title}</h1>
+          <h1><Accent>{copy.title}</Accent></h1>
           <p>{copy.description}</p>
           <CopyEmail language={language} className="in-contact" />
           <Box

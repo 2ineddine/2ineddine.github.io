@@ -26,15 +26,6 @@
   align-items: start;
 }
 
-.main-container .cell { font-family: var(--font-mono); color: var(--accent); }
-
-.main-container .hero-kicker {
-  margin: 0 0 18px;
-  font-family: var(--font-mono);
-  font-size: .82rem;
-  color: var(--muted);
-}
-
 .main-container .hero .hero-name {
   margin: 0 0 18px;
   font-family: var(--font-heading);
@@ -56,27 +47,10 @@
 
 .main-container .hero-lead {
   max-width: 54ch;
-  margin: 0 0 22px;
-  font-size: 1.04rem;
+  margin: 0 0 28px;
+  font-size: 1.08rem;
   line-height: 1.65;
   color: var(--muted);
-}
-
-.main-container .hero-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 26px;
-  padding: 0;
-  list-style: none;
-  li {
-    padding: 4px 9px;
-    border: 1px solid var(--line-strong);
-    border-radius: 3px;
-    font-family: var(--font-mono);
-    font-size: .72rem;
-    color: var(--muted);
-  }
 }
 
 /* status card, written like a notebook output */
@@ -107,8 +81,13 @@
   font-family: var(--font-mono);
   font-size: .78rem;
   color: var(--muted);
-  img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--bg-2); }
-  .cell { color: var(--lab-b); }
+}
+// monogram in the display face (replaces the avatar)
+.main-container .hero-mono {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line-strong)); border-radius: 4px;
+  font-family: var(--font-display); font-style: italic; font-size: 1.05rem; line-height: 1; letter-spacing: -.02em;
+  color: var(--accent); padding-right: .08em;
 }
 .main-container .hero-open {
   margin-left: auto;
@@ -322,10 +301,10 @@
   .main-container .lm-controls { flex-wrap: wrap; gap: 10px; }
 }
 
-/* ---------- results strip ---------- */
+/* ---------- the portfolio in numbers ---------- */
 .main-container .hero-results {
   display: grid;
-  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: clamp(40px, 6vw, 72px);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -341,22 +320,11 @@
     cursor: pointer;
     transition: background .2s;
     &:hover { background: var(--surface); }
+    &:first-child { border-left: 0; }
   }
   b { font-family: var(--font-heading); font-size: clamp(1.5rem, 2.4vw, 2.1rem); font-weight: 500; letter-spacing: -.03em; color: var(--text); font-variant-numeric: tabular-nums; }
   span { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
 }
-.main-container .hero-results-k {
-  align-self: center;
-  padding-right: 20px;
-  font-family: var(--font-mono);
-  font-size: .72rem;
-  color: var(--accent);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .main-container .hero-open i, .main-container .lab-status.on i { animation: none; }
 }
@@ -366,7 +334,6 @@
   .main-container .hero { padding-top: 96px; }
   .main-container .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .main-container .hero-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .main-container .hero-results-k { display: none; }
   .main-container .hero-results button:nth-of-type(odd) { border-left: 0; }
   .main-container .hero-results button:nth-of-type(n + 3) { border-top: 1px solid var(--line); }
 }
@@ -374,11 +341,6 @@
   .main-container .hero-now li { flex-direction: column; gap: 2px; }
   .main-container .hero-social { margin-left: 0; }
   .main-container .hero-cta .hero-btn { flex: 1 1 auto; }
-}
-
-// phones: no emoji (decorative glyphs only; every label still reads without them)
-@media (max-width: 640px) {
-  .main-container .lm .emo { display: none; }
 }
 .main-container .lm .lab-status { white-space: nowrap; flex: none; }
 @media (max-width: 640px) {

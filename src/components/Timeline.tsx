@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FaIcon } from "./icons";
 import { faBriefcase, faGraduationCap } from "./iconData";
 import { logos, Logo } from "../assets/images";
-import { focusSkill, isTouch } from "../data/site";
+import { focusSkill } from "../data/site";
 import "../assets/styles/Journey.scss";
+import Accent from "./Accent";
 
 type L2 = { en: string; fr: string };
 type Tag = { label: L2; skill?: string }; // skill = node id in the competency map
@@ -107,13 +108,7 @@ function Timeline({ language = "en" }: { language?: "en" | "fr" }) {
 
   return (
     <div className="history-section">
-      <h1>{fr ? "Parcours" : "Journey"}</h1>
-      <p className="skills-lead">
-        {fr
-          ? `Expériences au-dessus de la ligne, études en dessous. ${isTouch() ? "Touchez" : "Cliquez"} une période pour y aller, ${isTouch() ? "touchez" : "cliquez"} une compétence pour la retrouver sur la carte.`
-          : `Work above the line, studies below. ${isTouch() ? "Tap" : "Click"} a span to jump to it, ${isTouch() ? "tap" : "click"} a skill to find it on the competency map.`}
-      </p>
-
+      <h1><Accent>{fr ? "Parcours" : "Journey"}</Accent></h1>
       {/* ---------- Rail ---------- */}
       <div className="jr-scroll" ref={railRef}>
         <div className="jr-rail" role="list">

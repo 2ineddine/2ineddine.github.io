@@ -3,7 +3,6 @@ import { flushSync } from "react-dom";
 import Main from "./components/Main";
 import Navigation from "./components/Navigation";
 import Footer from "./components/Footer";
-import Marquee from "./components/Marquee";
 import ScrollProgress from "./components/ScrollProgress";
 import LazySection from "./components/LazySection";
 import ConsentBanner from "./components/ConsentBanner";
@@ -113,7 +112,6 @@ function App() {
         />
         <main>
             <Main language={language} />
-            <Marquee language={language} />
             <LazySection id="projects" loader={loadProject} language={language} minHeight={2222} minHeightMobile={614} />
             <LazySection id="activity" loader={loadActivity} language={language} minHeight={1026} minHeightMobile={1018} />
             <LazySection id="expertise" loader={loadExpertise} language={language} minHeight={992} minHeightMobile={1437} />

@@ -2,6 +2,7 @@ import React from "react";
 import '../assets/styles/Certifications.scss';
 import { logos } from '../assets/images';
 import { CERTS, CERT_BASE_URL } from '../data/certs';
+import Accent from "./Accent";
 
 const certifications = CERTS.map((certificate) => ({
   ...certificate,
@@ -16,7 +17,7 @@ function Certifications({ language = 'en' }: { language?: 'en' | 'fr' }) {
     <section className="certifications-section">
       <div className="certifications-header">
         <div>
-          <p className="section-eyebrow">{isFrench ? 'Certifications' : 'Certifications'}</p>
+          <p className="section-eyebrow"><Accent>Certifications</Accent></p>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 /**
- * Skill data shared by the hero (tool count), the tech ticker and the competency map.
+ * Skill data shared by the hero (tool count) and the competency map.
  * Kept free of React/graph code so the first-load bundle stays small.
  */
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -23,5 +23,3 @@ export const SHARED: Record<string, string[]> = {
 export const TOOL_LABEL: Record<string, string> = Object.fromEntries(Object.values(STACKS).flat().map((l) => [slug(l), l]));
 export const TOOL_COUNT = Object.keys(TOOL_LABEL).length;
 
-/** Tools shown in the scrolling ticker under the hero (ids from the lists above). */
-export const MARQUEE_IDS = ["pytorch", "opencv", "yolov8", "transformers", "diffusion-models", "rag", "langchain", "langgraph", "docker", "kubernetes", "vertex-ai", "databricks", "gitlab-ci-cd", "faiss", "hugging-face", "flow-matching"];

@@ -67,7 +67,7 @@ export async function goTo(id: string): Promise<void> {
   await scrollToId(id);
 }
 
-/** Jump to the competency map and highlight a tool/domain (used by the ticker and the journey tags). */
+/** Jump to the competency map and highlight a tool/domain (used by the journey tags). */
 export async function focusSkill(id: string): Promise<void> {
   await mountUpTo("expertise");
   window.dispatchEvent(new CustomEvent("skill-focus", { detail: { id } }));

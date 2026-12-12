@@ -4,7 +4,7 @@ import { FaIcon } from "./icons";
 import { FaDef, faBrain, faDatabase, faGears, faLaptopCode, faMicrochip, faTerminal } from "./iconData";
 import NeuralGraph, { GLink, GNode } from "./NeuralGraph";
 import { DOMAIN_DEFS, LANG_DEFS } from "../data/languages";
-import { isTouch } from "../data/site";
+import Accent from "./Accent";
 
 const DOMAIN_ICON: Record<string, FaDef> = { "d-ai": faBrain, "d-emb": faMicrochip, "d-data": faDatabase, "d-sys": faGears };
 const LANG_ICON: Record<string, ReactNode> = {
@@ -41,11 +41,7 @@ function ProgrammingLanguages({ language = "en" }: { language?: "en" | "fr" }) {
 
   return (
     <section className="programming-languages">
-      <h1>{fr ? "Langages de programmation" : "Programming Languages"}</h1>
-      <p className="skills-lead">
-        {fr ? "Dix langages reliés par ce que j'en fais. Touchez un langage pour voir ses domaines." : isTouch() ? "Ten languages, wired together by what I use them for. Tap one to see its domains." : "Ten languages, wired together by what I use them for. Poke one to see its domains."}
-      </p>
-
+      <h1><Accent>{fr ? "Langages de programmation" : "Programming Languages"}</Accent></h1>
       <div className="gx">
         <NeuralGraph
           nodes={nodes}
