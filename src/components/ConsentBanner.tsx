@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { getConsent, setConsent, trackingAvailable } from "../lib/tracking";
 import "../assets/styles/Consent.scss";
 
-const AUTO_HIDE_MS = 1000;   // the banner shown on arrival goes away by itself after this (no answer = implied consent)
+const AUTO_HIDE_MS = 500;   // the banner shown on arrival goes away by itself after this (no answer = implied consent)
 
 /**
  * Tells visitors about tracking; no answer = implicit consent (see lib/tracking.ts). Re-opened from the footer

@@ -18,6 +18,10 @@ export const PROJECTS = [
   { id: "source-separation", title: "Singing Voice Separation with Deep U-Net", cat: "Audio" },
   { id: "matcha", title: "Matcha-TTS Implementation Analysis", cat: "Audio" },
   { id: "jungle", title: "Self-Supervised Acoustic Representation Learning for Forest Soundscapes", cat: "Audio" },
+  { id: "sevens", title: "Sevens Card Game – C++ Engine and Strategy", cat: "Game AI" },
+  { id: "pincherx", title: "PincherX-100 Robot Arm – Simulation and Control", cat: "Robotics" },
+  { id: "turtlebot3", title: "TurtleBot3 – Autonomous Navigation Challenges", cat: "Robotics" },
+  { id: "turtlebot4", title: "TurtleBot4 – Camera and Odometry Fusion with an EKF", cat: "Robotics" },
 ] as const;
 
 export const SECTIONS: { id: string; en: string; fr: string }[] = [

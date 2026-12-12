@@ -6,7 +6,7 @@ import { PROJECT_CONTENT } from '../data/projects';
 import '../assets/styles/Project.scss';
 import Accent from "./Accent";
 
-type Filter = 'all' | 'vision' | 'audio' | 'llm' | 'ml';
+type Filter = 'all' | 'vision' | 'audio' | 'llm' | 'ml' | 'robotics' | 'game ai';
 
 function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
     const [activeProject, setActiveProject] = useState<string | null>(null);
@@ -37,6 +37,8 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
         ['vision', 'Vision'],
         ['audio', 'Audio'],
         ['llm', 'LLM'],
+        ['robotics', isFrench ? 'Robotique' : 'Robotics'],
+        ['game ai', isFrench ? 'IA de jeu' : 'Game AI'],
     ];
 
     return(

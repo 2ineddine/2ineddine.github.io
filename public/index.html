@@ -13,29 +13,35 @@
     <meta property="og:title" content="Zineddine Bouhadjira — Data Scientist | AI Engineer" />
     <meta property="og:description" content="Computer vision, audio, LLMs and MLOps, from prototype to production." />
     <meta property="og:url" content="https://2ineddine.github.io/" />
+    <!-- Link preview on LinkedIn and other sites (1200×627) -->
+    <meta property="og:image" content="https://2ineddine.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content="Zineddine Bouhadjira, Data Scientist and AI Engineer" />
     <meta property="og:site_name" content="Zineddine Bouhadjira" />
     <link rel="canonical" href="https://2ineddine.github.io/" />
     <meta name="robots" content="index, follow" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://2ineddine.github.io/#site","url":"https://2ineddine.github.io/","name":"Zineddine Bouhadjira — Data Scientist | AI Engineer","inLanguage":["en","fr"],"publisher":{"@id":"https://2ineddine.github.io/#me"}},{"@type":"Person","@id":"https://2ineddine.github.io/#me","name":"Zineddine Bouhadjira","jobTitle":"Data Scientist | AI Engineer","url":"https://2ineddine.github.io/","address":{"@type":"PostalAddress","addressCountry":"FR"},"knowsAbout":["Machine Learning","Data Science","Credit Scoring","Insurance Pricing","Generalized Linear Models","LightGBM","Computer Vision","Large Language Models","Retrieval-Augmented Generation","Audio Deep Learning","MLOps"],"sameAs":["https://github.com/2ineddine","https://fr.linkedin.com/in/zineddine-bouhadjira"]}]}
     </script>
 
     <!-- Performance: fetch the fonts the first screen uses immediately, in parallel with JS/CSS (Geist, Geist Mono, Instrument Serif: all SIL Open Font License) -->
+    <!-- Only the fonts of the big first-screen text are fetched early (the hero name is the largest paint);
+         Geist Mono (small labels) loads when first used, so it doesn't compete with the page and the script. -->
+    <link rel="preload" href="%PUBLIC_URL%/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high" />
+    <link rel="preload" href="%PUBLIC_URL%/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high" />
     <link rel="preload" href="%PUBLIC_URL%/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="%PUBLIC_URL%/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="%PUBLIC_URL%/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="%PUBLIC_URL%/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="dns-prefetch" href="https://github-contributions-api.jogruber.de" />
 
     <!-- Fonts are declared here (not in the CSS bundle) so the browser needs no extra round-trip to discover them -->
     <style>
-      @font-face { font-family: 'Geist'; font-weight: 300 800; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/geist-latin.woff2) format('woff2'); }
+      @font-face { font-family: 'Geist'; font-weight: 400 800; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/geist-latin.woff2) format('woff2'); }
       @font-face { font-family: 'Geist Mono'; font-weight: 400 600; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/geist-mono-latin.woff2) format('woff2'); }
       @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-style: normal; font-display: swap; src: url(%PUBLIC_URL%/fonts/instrument-serif-latin.woff2) format('woff2'); }
       @font-face { font-family: 'Instrument Serif'; font-weight: 400; font-style: italic; font-display: swap; src: url(%PUBLIC_URL%/fonts/instrument-serif-italic-latin.woff2) format('woff2'); }
-      @font-face { font-family: 'Instrument Serif Fallback'; font-style: normal; src: local('Times New Roman'), local('Liberation Serif'); size-adjust: 83%; ascent-override: 119%; descent-override: 37%; line-gap-override: 0%; }
-      @font-face { font-family: 'Instrument Serif Fallback'; font-style: italic; src: local('Times New Roman Italic'), local('Liberation Serif Italic'); size-adjust: 87.7%; ascent-override: 113%; descent-override: 35%; line-gap-override: 0%; }
+      @font-face { font-family: 'Instrument Serif Fallback'; font-style: normal; src: local('Times New Roman'), local('Liberation Serif'); size-adjust: 84.3%; ascent-override: 119%; descent-override: 37%; line-gap-override: 0%; }
+      @font-face { font-family: 'Instrument Serif Fallback'; font-style: italic; src: local('Times New Roman Italic'), local('Liberation Serif Italic'); size-adjust: 92.8%; ascent-override: 113%; descent-override: 35%; line-gap-override: 0%; }
       html { background: #090b0e; }
       html[data-theme='light'] { background: #f6f6f2; }
     </style>

@@ -224,3 +224,19 @@
 }
 .main-container .ft-cta { max-width: 19em; text-wrap: balance; }
 .main-container .hero-results b { font-size: clamp(2.4rem, 3.8vw, 3.3rem) !important; line-height: 1; }
+
+/* Seven project filters don't fit one phone row: wrap them onto two even rows */
+@media (max-width: 640px) {
+  .main-container .pj-filters { display: flex; flex-wrap: wrap; max-width: 100%; }
+  .main-container .pj-filters button { flex: 1 0 auto; padding-left: 12px; padding-right: 12px; }
+}
+
+/* Equal card sizes: every card in a row (and in the phone carousel) is as tall as the tallest,
+   with the stack tags pinned to the bottom so they line up. While a card is open, cards size to their
+   content again, otherwise the open card's neighbour would stretch into a tall empty box. */
+.main-container .projects-container .projects-grid { align-items: stretch; grid-auto-rows: 1fr; }
+.main-container .projects-container .projects-grid:has(.project.is-open) { align-items: start; grid-auto-rows: auto; }
+.main-container .projects-grid > .project { display: flex; flex-direction: column; }
+.main-container .projects-grid .project-featured-shell { flex: 1 1 auto; display: flex; flex-direction: column; }
+.main-container .projects-grid .project-stack { margin-top: auto; padding-top: 12px; }
+.main-container .project-meta .project-result b { white-space: nowrap; }

@@ -98,8 +98,26 @@ def main():
     if out == src:
         print('prerender: <div id="root"></div> not found, build left untouched')
         return
+    out, css_kb = inline_css(out)
     index.write_text(out, encoding="utf-8")
-    print(f"prerender: first screen added to index.html (EN {len(en) // 1024} KB, FR {len(fr) // 1024} KB before gzip)")
+    print(f"prerender: first screen added to index.html (EN {len(en) // 1024} KB, FR {len(fr) // 1024} KB before gzip)"
+          + (f", main CSS inlined ({css_kb} KB)" if css_kb else ""))
+
+
+def inline_css(html: str):
+    """Put the main stylesheet inside the page. On a slow connection the separate CSS file was downloading
+    in parallel with the fonts and the JavaScript, and nothing can paint before it arrives; inlined, it comes
+    with the HTML. Only done if the CSS has no url(...) (relative paths would break once moved)."""
+    import re
+    m = re.search(r'<link href="(/static/css/main\.[0-9a-f]+\.css)" rel="stylesheet">', html)
+    if not m:
+        return html, 0
+    css_file = BUILD / m.group(1).lstrip("/")
+    css = css_file.read_text(encoding="utf-8")
+    css = re.sub(r"/\*# sourceMappingURL=.*?\*/", "", css)
+    if "url(" in css or "</style" in css:
+        return html, 0
+    return html.replace(m.group(0), f"<style>{css}</style>", 1), len(css) // 1024
 
 
 if __name__ == "__main__":

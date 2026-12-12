@@ -261,6 +261,122 @@ const DRAW: Record<string, Draw> = {
     g.globalAlpha = 1;
     label(g, "2,000 h · Amazon soundscapes · DINO ViT-B/8", x0, 20, p.muted);
   },
+
+  // Sevens table: four suits grown out from the 7s, Sentinel7's candidate moves scored
+  sevens: (g, W, H, p) => {
+    const suits = ["♦", "♣", "♥", "♠"], played = [[3, 11], [5, 8], [6, 7], [7, 7]];   // [lowest, highest] played per suit (0 = none)
+    const narrow = W < 520, cols = 13, gap = narrow ? 3 : 4, rowGap = narrow ? 13 : 4;
+    const cw = Math.min(30, (W - 60 - gap * cols) / cols), ch = Math.min(cw * 1.38, (H - 92) / 4 - rowGap);
+    const x0 = (W - cols * (cw + gap)) / 2 + 10, y0 = narrow ? 50 : 44;
+    const scores: Record<string, number> = { "0,2": 0.91, "1,4": 0.62, "1,9": 0.48, "2,8": 0.35 };
+    for (let s = 0; s < 4; s++) {
+      label(g, suits[s], x0 - 18, y0 + s * (ch + rowGap) + ch / 2 + 4, s === 0 || s === 2 ? p.c : p.muted, 12);
+      for (let k = 1; k <= cols; k++) {
+        const x = x0 + (k - 1) * (cw + gap), y = y0 + s * (ch + rowGap), [lo, hi] = played[s];
+        const on = k >= lo && k <= hi, cand = scores[s + "," + k];
+        g.lineWidth = 1;
+        if (on) { g.fillStyle = k === 7 ? p.text : p.b; g.globalAlpha = k === 7 ? 0.9 : 0.4; g.fillRect(x, y, cw, ch); g.globalAlpha = 1; }
+        else if (cand) { g.strokeStyle = p.a; g.lineWidth = 1.6; g.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1); }
+        else { g.strokeStyle = p.line; g.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1); }
+        const rank = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"][k - 1];
+        label(g, rank, x + cw / 2, y + ch / 2 + 3, on ? p.bg : cand ? p.a : p.faint, narrow ? 8 : 9, "center");
+        if (cand) label(g, cand.toFixed(2), x + cw / 2, y - 3, cand > 0.9 ? p.a : p.muted, narrow ? 7 : 8, "center");
+      }
+    }
+    label(g, "Sentinel7 · 7 weighted criteria", 16, 22, p.muted);
+    if (!narrow) label(g, "play 2♦ (0.91)", W - 16, H - 16, p.a, 10, "right");
+  },
+
+  // 4-joint arm, side view, inside its torus workspace, with a pick-and-place path
+  pincherx: (g, W, H, p) => {
+    const bx = W * 0.3, by = H - 34, s = Math.min(H - 70, W * 0.5) / 2.5;
+    g.strokeStyle = p.line; g.lineWidth = 1; g.beginPath(); g.moveTo(16, by); g.lineTo(W - 16, by); g.stroke();
+    // workspace: annulus around the shoulder (2D section of the torus)
+    const sx = bx, sy = by - s * 0.55, rIn = s * 0.45, rOut = s * 1.85;
+    g.beginPath(); g.arc(sx, sy, rOut, Math.PI * 1.02, Math.PI * 2.08); g.arc(sx, sy, rIn, Math.PI * 2.08, Math.PI * 1.02, true); g.closePath();
+    g.globalAlpha = 0.08; g.fillStyle = p.b; g.fill(); g.globalAlpha = 1;
+    g.setLineDash([3, 4]); g.strokeStyle = p.b; g.globalAlpha = 0.6; g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    // links (base, shoulder, elbow, wrist)
+    const a = [-Math.PI / 2, -0.55, 0.62, 0.95], L = [s * 0.55, s * 0.95, s * 0.8, s * 0.42];
+    let x = bx, y = by, th = 0; const pts: [number, number][] = [[x, y]];
+    a.forEach((ai, i) => { th = i === 0 ? ai : th + ai; x += Math.cos(th) * L[i]; y += Math.sin(th) * L[i]; pts.push([x, y]); });
+    g.strokeStyle = p.text; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke(); g.lineCap = "butt";
+    pts.slice(0, -1).forEach(([px, py], i) => { g.fillStyle = p.bg; g.beginPath(); g.arc(px, py, 5.5, 0, 7); g.fill(); g.strokeStyle = i ? p.a : p.muted; g.lineWidth = 2; g.stroke(); });
+    const [ex, ey] = pts[pts.length - 1];
+    g.strokeStyle = p.a; g.lineWidth = 2; g.beginPath(); g.moveTo(ex - 6, ey - 4); g.lineTo(ex, ey + 6); g.lineTo(ex + 6, ey - 4); g.stroke();
+    g.fillStyle = p.text; g.fillRect(bx - 16, by - 6, 32, 6);
+    // pick-and-place path: gripper -> object -> drop point
+    const pick: [number, number] = [W * 0.62, by - 8], drop: [number, number] = [W * 0.86, by - 8];
+    g.strokeStyle = p.a; g.setLineDash([5, 4]); g.lineWidth = 1.4; g.beginPath();
+    g.moveTo(ex, ey); g.quadraticCurveTo(pick[0], ey, pick[0], pick[1] - 14);
+    g.moveTo(pick[0], pick[1] - 14); g.bezierCurveTo(pick[0], H * 0.3, drop[0], H * 0.3, drop[0], drop[1] - 14); g.stroke(); g.setLineDash([]);
+    g.fillStyle = p.a; g.fillRect(pick[0] - 8, pick[1] - 8, 16, 16);
+    g.strokeStyle = p.muted; g.lineWidth = 1.4; g.strokeRect(drop[0] - 8, drop[1] - 8, 16, 16);
+    label(g, "pick", pick[0], by + 16, p.a, 10, "center"); label(g, "place", drop[0], by + 16, p.muted, 10, "center");
+    label(g, W < 520 ? "PincherX-100 · IK" : "PincherX-100 · DH model · IK + Jacobian", 16, 22, p.muted);
+    label(g, "workspace", W - 16, 22, p.b, 10, "right");
+  },
+
+  // top view: line following, obstacle pass, LiDAR corridor
+  turtlebot3: (g, W, H, p) => {
+    const y = (u: number) => H * 0.56 + Math.sin(u * 5.2) * H * 0.13;
+    const xEnd = W * 0.62, X = (u: number) => 20 + u * (xEnd - 20);
+    ([[-17, p.c], [17, p.b]] as [number, string][]).forEach(([off, col]) => {   // red and green floor lines
+      g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath();
+      for (let i = 0; i <= 120; i++) { const u = i / 120, yy = y(u) + off; if (i) g.lineTo(X(u), yy); else g.moveTo(X(u), yy); }
+      g.stroke();
+    });
+    const obs = [0.38, 0.7];
+    obs.forEach((u) => { g.fillStyle = p.muted; g.fillRect(X(u) - 7, y(u) - 7 + 6, 14, 14); });
+    // robot path with the avoidance swerves
+    g.strokeStyle = p.a; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const u = i / 160; let dy = 0;
+      obs.forEach((o, k) => { dy += (k ? 1 : -1) * 26 * Math.exp(-Math.pow((u - o) / 0.05, 2)); });
+      const yy = y(u) + dy; if (i) g.lineTo(X(u), yy); else g.moveTo(X(u), yy);
+    }
+    // corridor
+    const cx0 = xEnd, cx1 = W - 30, cy = y(1);
+    g.lineTo(cx1, cy); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = p.text; g.lineWidth = 2; g.beginPath(); g.moveTo(cx0 + 10, cy - 28); g.lineTo(cx1, cy - 28); g.moveTo(cx0 + 10, cy + 28); g.lineTo(cx1, cy + 28); g.stroke();
+    // robot and its LiDAR rays
+    const rx = cx0 + (cx1 - cx0) * 0.45;
+    g.strokeStyle = p.b; g.lineWidth = 1; g.globalAlpha = 0.55;
+    for (let k = 0; k < 24; k++) { const t = (k / 24) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t); const d = Math.abs(sn) > 0.05 ? Math.min(28 / Math.abs(sn), 70) : 70; g.beginPath(); g.moveTo(rx, cy); g.lineTo(rx + c * d, cy + sn * d); g.stroke(); }
+    g.globalAlpha = 1; g.fillStyle = p.a; g.beginPath(); g.arc(rx, cy, 8, 0, 7); g.fill();
+    label(g, "camera · line following", 16, 22, p.muted);
+    label(g, "LiDAR corridor", cx1, cy - 40, p.b, 10, "right");
+  },
+
+  // EKF localisation: true path, drifting odometry, filtered estimate with uncertainty, landmarks
+  turtlebot4: (g, W, H, p, r) => {
+    const narrow = W < 520, X = (u: number) => 30 + u * (W - 60), Y = (v: number) => 66 + v * (H - 118);
+    const truth = (t: number): [number, number] => [0.08 + 0.84 * t, 0.62 - 0.32 * Math.sin(t * Math.PI) + 0.08 * Math.sin(t * 9)];
+    const lm: [number, number][] = [[0.2, 0.1], [0.55, 0.06], [0.88, 0.16], [0.4, 0.92], [0.75, 0.9]];
+    lm.forEach(([u, v]) => { g.fillStyle = p.a; g.globalAlpha = 0.85; g.fillRect(X(u) - 9, Y(v) - 6, 18, 12); g.globalAlpha = 1; });
+    const path = (f: (t: number) => [number, number], col: string, w: number, dash: number[] = []) => {
+      g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash); g.beginPath();
+      for (let i = 0; i <= 120; i++) { const [u, v] = f(i / 120); if (i) g.lineTo(X(u), Y(v)); else g.moveTo(X(u), Y(v)); }
+      g.stroke(); g.setLineDash([]);
+    };
+    const odom = (t: number): [number, number] => { const [u, v] = truth(t); return [u - 0.03 * t * t, v + 0.26 * t * t]; };
+    const ekf = (t: number): [number, number] => { const [u, v] = truth(t); return [u + 0.008 * Math.sin(t * 23), v + 0.012 * Math.sin(t * 17)]; };
+    path(truth, p.faint, 1.2, [2, 3]);
+    path(odom, p.b, 1.4, [6, 4]);
+    path(ekf, p.text, 2);
+    [0.18, 0.42, 0.66, 0.9].forEach((t, k) => {
+      const [u, v] = ekf(t), x = X(u), y = Y(v);
+      g.strokeStyle = p.c; g.lineWidth = 1; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(x, y, 10 + r() * 6, 6 + r() * 4, 0.4, 0, 7); g.stroke(); g.globalAlpha = 1;
+      const [lu, lv] = lm[k % 3 === 0 ? 0 : k], tx = X(lu), ty = Y(lv);
+      g.strokeStyle = p.a; g.setLineDash([2, 3]); g.globalAlpha = 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    });
+    // legend: top right on wide covers (title on the left), top left on narrow ones
+    const lx = narrow ? 16 : W - 16, al: CanvasTextAlign = narrow ? "left" : "right";
+    label(g, "EKF estimate", lx, 20, p.text, 10, al);
+    label(g, "wheel odometry (drift)", lx, 34, p.b, 10, al);
+    label(g, "camera bearings → landmarks", lx, 48, p.a, 10, al);
+    if (!narrow) label(g, "TurtleBot4 · EKF fusion", 16, 20, p.muted);
+  },
 };
 
 export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
@@ -270,9 +386,14 @@ export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
     const cv = ref.current;
     const draw = DRAW[id];
     if (!cv || !draw) return;
-    const paint = () => {
+    // Drawn only once the cover is near the screen (13 covers painted at once was a 200 ms freeze on phones),
+    // then again only when its size, the theme or the fonts change.
+    let seen = false, lastW = 0, lastH = 0;
+    const paint = (force = false) => {
+      if (!seen) return;
       const W = cv.clientWidth, H = cv.clientHeight;
-      if (!W || !H) return;
+      if (!W || !H || (!force && W === lastW && H === lastH)) return;
+      lastW = W; lastH = H;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       const g = cv.getContext("2d");
@@ -287,14 +408,19 @@ export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
       dotGrid(g, W, H, pal);
       draw(g, W, H, pal, rng(id.length * 7919 + 13));
     };
-    paint();
-    const ro = new ResizeObserver(paint);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen = true; io.disconnect(); paint();
+    }, { rootMargin: "400px" });
+    io.observe(cv);
+    const ro = new ResizeObserver(() => paint());
     ro.observe(cv);
-    const mo = new MutationObserver(paint);
+    const mo = new MutationObserver(() => paint(true));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    // repaint once the mono font has loaded, so labels use it
-    (document as Document & { fonts?: FontFaceSet }).fonts?.ready.then(paint).catch(() => {});
-    return () => { ro.disconnect(); mo.disconnect(); };
+    // repaint once the mono font has loaded, so labels use it (only if it arrived after the first paint)
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    if (fonts && fonts.status !== "loaded") fonts.ready.then(() => paint(true)).catch(() => {});
+    return () => { io.disconnect(); ro.disconnect(); mo.disconnect(); };
   }, [id]);
 
   return <canvas ref={ref} className="project-cover" role="img" aria-label={alt} />;

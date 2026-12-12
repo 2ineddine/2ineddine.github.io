@@ -133,4 +133,52 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
     stack: ["DINO", "ViT", "Self-supervised"],
     links: [{ href: "https://www.ircam.fr/fr/magazine/sebastien-gaxie--au-coeur-de-la-foret-amazonienne-12", label: { en: "Project Details", fr: "Détails du projet" } }],
   },
+
+  sevens: {
+    alt: "Sevens table with four suits growing out from the sevens and the bot's candidate moves highlighted",
+    title: { en: "Sevens Card Game – C++ Engine and Strategy", fr: "Jeu de cartes Sevens – moteur C++ et stratégie" },
+    text: {
+      en: "C++17 engine for the Sevens card game, built with Massyl Adjal. Strategies are compiled as shared libraries and loaded at run time with dlopen, and four modes run anything from a single game to long tournaments. Our bot, Sentinel7, scores each playable card on seven weighted criteria: shed high cards early, unlock its own hand, block the suits opponents need, hold sixes, sevens and eights until under pressure. It finished first in all five tournament line-ups, including a 72,053-round run.",
+      fr: "Moteur C++17 du jeu de cartes Sevens, réalisé avec Massyl Adjal. Les stratégies sont compilées en bibliothèques partagées chargées à l’exécution avec dlopen, et quatre modes vont de la partie simple au long tournoi. Notre bot, Sentinel7, note chaque carte jouable sur sept critères pondérés : se défaire tôt des hautes cartes, débloquer sa propre main, bloquer les couleurs dont les adversaires ont besoin, garder les six, sept et huit jusqu’à ce que la pression monte. Il termine premier des cinq configurations de tournoi, dont une de 72 053 manches.",
+    },
+    metric: { value: { en: "1st", fr: "1er" }, label: { en: "in 5 of 5 tournament line-ups", fr: "dans 5 tournois sur 5" } },
+    stack: ["C++17", "dlopen", "Game AI"],
+    links: [{ href: GH + "sevens-card-game-strategy", label: REPO }],
+  },
+
+  pincherx: {
+    alt: "Side view of a four-joint robot arm inside its torus-shaped workspace, with a pick-and-place path",
+    title: { en: "PincherX-100 Robot Arm – Simulation and Control", fr: "Bras robotique PincherX-100 – simulation et commande" },
+    text: {
+      en: "Modelling and control of the four-joint PincherX-100 arm in Python with ROS and RViz. Forward kinematics follow the Denavit-Hartenberg convention, inverse kinematics are solved in closed form, and an iterative Jacobian controller adds damping and null-space projection. The reachable workspace is derived analytically as a torus, and the arm runs a complete pick-and-place sequence on three objects.",
+      fr: "Modélisation et commande du bras PincherX-100 à quatre articulations en Python avec ROS et RViz. Le modèle géométrique direct suit la convention de Denavit-Hartenberg, le modèle inverse est résolu analytiquement, et une commande itérative par jacobienne ajoute amortissement et projection dans le noyau. L’espace de travail est obtenu analytiquement sous forme de tore, et le bras réalise une séquence complète de prise et dépose de trois objets.",
+    },
+    metric: { value: { en: "4 joints", fr: "4 axes" }, label: { en: "inverse kinematics · pick and place", fr: "modèle inverse · prise et dépose" } },
+    stack: ["Python", "ROS", "RViz", "Kinematics"],
+    links: [{ href: GH + "Simulation-and-control-of-the-PincherX-100-robot-in-RViz", label: REPO }],
+  },
+
+  turtlebot3: {
+    alt: "Top view of a robot path following two floor lines, passing obstacles and crossing a corridor scanned by LiDAR",
+    title: { en: "TurtleBot3 – Autonomous Navigation Challenges", fr: "TurtleBot3 – défis de navigation autonome" },
+    text: {
+      en: "ROS 2 navigation stack for a TurtleBot3 Burger, run in Gazebo and on the real robot. The camera follows red and green floor lines with OpenCV and takes a roundabout; the LiDAR picks the free side to get past obstacles in the lane, then keeps the robot centred in a corridor from laser scans alone. A separate node tracks a ball and pushes it into a goal.",
+      fr: "Pile de navigation ROS 2 pour un TurtleBot3 Burger, testée dans Gazebo et sur le vrai robot. La caméra suit des lignes rouge et verte au sol avec OpenCV et franchit un rond-point ; le LiDAR choisit le côté libre pour contourner les obstacles sur la voie, puis garde le robot centré dans un couloir à partir des seuls balayages laser. Un nœud séparé suit une balle et la pousse dans un but.",
+    },
+    metric: { value: { en: "3 challenges", fr: "3 défis" }, label: { en: "simulation and real robot", fr: "en simulation et sur robot réel" } },
+    stack: ["ROS 2", "OpenCV", "LiDAR", "Gazebo"],
+    links: [{ href: GH + "TurtleBot3-trajectory-challenges", label: REPO }],
+  },
+
+  turtlebot4: {
+    alt: "Robot trajectory where the Kalman estimate stays close to the true path while raw odometry drifts, with landmarks and bearing rays",
+    title: { en: "TurtleBot4 – Camera and Odometry Fusion with an EKF", fr: "TurtleBot4 – fusion caméra-odométrie par EKF" },
+    text: {
+      en: "Indoor localisation of a TurtleBot4 with an Extended Kalman Filter that fuses wheel odometry and camera bearings to known coloured landmarks. Landmarks are detected by HSV segmentation and located with PnP. The work also covers camera calibration and LiDAR-to-camera extrinsic calibration from synchronised rosbag data, with the camera processing and the filter running as two ROS 2 nodes.",
+      fr: "Localisation en intérieur d’un TurtleBot4 par un filtre de Kalman étendu qui fusionne l’odométrie des roues et les angles de visée de la caméra vers des amers colorés connus. Les amers sont détectés par segmentation HSV et localisés par PnP. Le travail couvre aussi la calibration de la caméra et la calibration extrinsèque LiDAR-caméra à partir de rosbags synchronisés, le traitement caméra et le filtre tournant dans deux nœuds ROS 2.",
+    },
+    metric: { value: { en: "EKF", fr: "EKF" }, label: { en: "camera bearings + wheel odometry", fr: "visée caméra + odométrie" } },
+    stack: ["ROS 2", "EKF", "OpenCV", "PnP"],
+    links: [{ href: GH + "TurtleBot4", label: REPO }],
+  },
 };
