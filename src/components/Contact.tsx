@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import SendIcon from '@mui/icons-material/Send';
 import CopyEmail from './CopyEmail';
-import { EMAIL } from '../data/site';
+import { EMAIL, FORM_TO } from '../data/site';
 import TextField from '@mui/material/TextField';
 import { trackEvent } from '../lib/tracking';
 import Accent from "./Accent";
@@ -26,7 +26,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     emailError: 'Veuillez saisir votre email ou votre numéro',
     messageError: 'Veuillez saisir votre message',
     success: 'Votre message a été envoyé.',
-    failure: 'Le service d\'email n\'est pas configuré. Ajoutez les identifiants EmailJS dans votre fichier .env.',
+    failure: `Le message n’a pas pu être envoyé. Écrivez-moi directement à ${EMAIL}.`,
   } : {
     title: 'Get in touch',
     description: 'For a data science or AI role, or a question about one of my projects: write to me, I reply quickly.',
@@ -41,7 +41,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     emailError: 'Please enter your email or phone number',
     messageError: 'Please enter the message',
     success: 'Your message has been sent.',
-    failure: 'The email service is not configured. Add the EmailJS credentials to your .env file.',
+    failure: `Your message couldn’t be sent. Please write to me directly at ${EMAIL}.`,
   };
 
   const [name, setName] = useState<string>('');
@@ -51,7 +51,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
   const [nameError, setNameError] = useState<boolean>(false);
   const [emailError, setEmailError] = useState<boolean>(false);
   const [messageError, setMessageError] = useState<boolean>(false);
-  const [status, setStatus] = useState<string>('');
+  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -69,7 +69,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     }
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+      const response = await fetch(`https://formsubmit.co/ajax/${FORM_TO}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -91,7 +91,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
         throw new Error(result.message || 'FormSubmit request failed');
       }
 
-      setStatus(copy.success);
+      setStatus({ text: copy.success, ok: true });
       trackEvent('contact');
       setName('');
       setEmail('');
@@ -100,7 +100,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
       setEmailError(false);
       setMessageError(false);
     } catch (error) {
-      setStatus(copy.failure);
+      setStatus({ text: copy.failure, ok: false });
     }
   };
 
@@ -165,7 +165,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
             <Button type="submit" variant="contained" endIcon={<SendIcon />}>
               {copy.send}
             </Button>
-            {status ? <p style={{ marginTop: '12px', color: '#3ad77b' }}>{status}</p> : null}
+            {status ? <p role="status" style={{ marginTop: '12px', color: status.ok ? '#3ad77b' : '#ff6b6b' }}>{status.text}</p> : null}
           </Box>
         </div>
       </div>

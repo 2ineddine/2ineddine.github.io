@@ -159,7 +159,7 @@ function notify_(kind, d, consent) {
   try {
     const opt = (label, v) => (v ? label + v : null);
     const lines = [
-      kind === 'contact' ? 'This visitor just sent you a message through the contact form (see your Outlook inbox).\n' : null,
+      kind === 'contact' ? 'This visitor just sent you a message through the contact form (see your Gmail inbox).\n' : null,
       kind === 'copy' ? 'This visitor just copied your email address: a message may be on its way.\n' : null,
       'Source: ' + (d.source || '-'),
       'Link tag: ' + (d.ref || '- (no ?ref= in the link)'),

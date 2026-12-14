@@ -1,6 +1,9 @@
 import { mountUpTo } from "../lazy/registry";
 
 export const EMAIL = "zineddine.bouhadjira@outlook.fr";
+/** Where contact-form messages are delivered (by FormSubmit). The address shown on the site stays EMAIL.
+ *  The first message sent to a new address triggers FormSubmit's "Activate Form" email; nothing is delivered until it is clicked. */
+export const FORM_TO = "zed.bouhadjira@gmail.com";
 export const GITHUB_USER = "2ineddine";
 export const GITHUB = `https://github.com/${GITHUB_USER}`;
 export const LINKEDIN = "https://fr.linkedin.com/in/zineddine-bouhadjira";
