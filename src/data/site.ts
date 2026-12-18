@@ -31,7 +31,7 @@ export const SECTIONS: { id: string; en: string; fr: string }[] = [
   { id: "home", en: "Home", fr: "Accueil" },
   { id: "projects", en: "Projects", fr: "Projets" },
   { id: "expertise", en: "Skills", fr: "Compétences" },
-  { id: "history", en: "Journey", fr: "Parcours" },
+  { id: "history", en: "Experience", fr: "Parcours" },
   { id: "languages", en: "Languages", fr: "Langues" },
   { id: "certifications", en: "Certifications", fr: "Certifications" },
   { id: "programming-languages", en: "Programming", fr: "Langages" },

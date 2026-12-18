@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, useEffect, useRef, useState } from "react";
 
-/** Fades/slides its children in the first time they scroll into view. */
+/** Marks its children as seen (class "is-in") the first time they scroll into view; sections use it to start their own animations. */
 export default function Reveal({ children, className = "" }: PropsWithChildren<{ className?: string }>) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);

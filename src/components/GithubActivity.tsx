@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { GITHUB, GITHUB_USER } from "../data/site";
 import "../assets/styles/GithubActivity.scss";
-import Accent from "./Accent";
 
 type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 type Payload = { total: number; days: Day[]; fetched: number };
@@ -105,11 +104,11 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
 
   return (
     <section className="gh">
-      <h1><Accent>{fr ? "Activité GitHub" : "GitHub Activity"}</Accent></h1>
+      <h1>{fr ? "Activité GitHub" : "GitHub activity"}</h1>
       <div className={`gh-card${state === "loading" ? " is-loading" : ""}`} ref={box}>
         <div className="gh-head">
-          <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer"><span className="gh-prompt">$ git log --author</span> @{GITHUB_USER} ↗︎</a>
-          <span className="gh-live"><i /> {state === "ok" && data ? (fr ? "en direct · mis à jour " : "live · updated ") + new Date(data.fetched).toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "short" }) : state === "loading" ? (fr ? "chargement…" : "loading…") : fr ? "indisponible" : "unavailable"}</span>
+          <a className="gh-user" href={GITHUB} target="_blank" rel="noreferrer">@{GITHUB_USER} {fr ? "sur GitHub" : "on GitHub"} ↗︎</a>
+          <span className="gh-live">{state === "ok" && data ? (fr ? "mis à jour le " : "updated ") + new Date(data.fetched).toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "short" }) : state === "loading" ? (fr ? "chargement…" : "loading…") : fr ? "indisponible" : "unavailable"}</span>
         </div>
 
         {state === "error" && (
@@ -126,7 +125,6 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
             <div className="gh-stats">
               <div><strong>{stats.total}</strong><span>{fr ? "Contributions (12 mois)" : "Contributions (12 mo)"}</span></div>
               <div><strong>{stats.active}</strong><span>{fr ? "Jours actifs" : "Active days"}</span></div>
-              <div><strong>{stats.current}</strong><span>{fr ? "Série en cours (jours)" : "Current streak (days)"}</span></div>
               <div><strong>{stats.longest}</strong><span>{fr ? "Plus longue série" : "Longest streak"}</span></div>
               <div><strong>{stats.best.count}</strong><span>{fr ? "Meilleur jour · " : "Best day · "}{fmtDay(stats.best.date, language).replace(/^\w+\.?,? /, "")}</span></div>
             </div>

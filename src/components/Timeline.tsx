@@ -5,7 +5,6 @@ import { faBriefcase, faGraduationCap } from "./iconData";
 import { logos, Logo } from "../assets/images";
 import { focusSkill } from "../data/site";
 import "../assets/styles/Journey.scss";
-import Accent from "./Accent";
 
 type L2 = { en: string; fr: string };
 type Tag = { label: L2; skill?: string }; // skill = node id in the competency map
@@ -109,7 +108,7 @@ function Timeline({ language = "en" }: { language?: "en" | "fr" }) {
 
   return (
     <div className="history-section">
-      <h1><Accent>{fr ? "Parcours" : "Journey"}</Accent></h1>
+      <h1>{fr ? "Parcours" : "Experience and education"}</h1>
       {/* ---------- Rail ---------- */}
       <div className="jr-scroll" ref={railRef}>
         <div className="jr-rail" role="list">

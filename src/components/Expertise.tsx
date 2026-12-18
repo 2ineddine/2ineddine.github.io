@@ -6,7 +6,6 @@ import { SHARED, STACKS, TOOL_LABEL, slug } from "../data/skills";
 import { trackEvent } from "../lib/tracking";
 import { scrollToId } from "../data/site";
 import "../assets/styles/Expertise.scss";
-import Accent from "./Accent";
 
 type L2 = { en: string; fr: string };
 
@@ -122,7 +121,7 @@ function Expertise({ language = "en" }: { language?: "en" | "fr" }) {
   return (
     <div className="container">
       <div className="skills-container">
-        <h1><Accent>{fr ? "Carte des compétences" : "Competency Map"}</Accent></h1>
+        <h1>{fr ? "Compétences" : "Skills"}</h1>
         <div className="gx">
           <NeuralGraph
             nodes={nodes}
@@ -131,7 +130,7 @@ function Expertise({ language = "en" }: { language?: "en" | "fr" }) {
             hoverId={chipHover}
             onSelect={select}
             ariaLabel={fr ? "Graphe interactif des compétences" : "Interactive skills graph"}
-            hint={fr ? "Glisser · Survoler · Cliquer" : "Drag · Hover · Click"}
+            hint={fr ? "Cliquez sur un nœud pour le détail, ou déplacez-le." : "Click a node for details, or drag it around."}
             height={600}
           />
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * Generated project covers, drawn on a canvas in the site's colours.
+ * Generated project covers, drawn on a canvas like plain matplotlib figures (tab10 colours on white).
  * Where a project reports a number, the drawing is built from it: the ROC curves have the reported AUCs,
  * the concentration curve has the reported Gini, the loss curve goes from the reported start to end value.
  */
@@ -34,13 +34,9 @@ function PhiInv(p: number) {
   return ((((((a[0] * s + a[1]) * s + a[2]) * s + a[3]) * s + a[4]) * s + a[5]) * u) / (((((b[0] * s + b[1]) * s + b[2]) * s + b[3]) * s + b[4]) * s + 1);
 }
 
-const mono = (g: CanvasRenderingContext2D, px: number) => { g.font = `${px}px 'Geist Mono', ui-monospace, monospace`; };
+const mono = (g: CanvasRenderingContext2D, px: number) => { g.font = `${px}px 'IBM Plex Mono', ui-monospace, monospace`; };
 function label(g: CanvasRenderingContext2D, txt: string, x: number, y: number, col: string, px = 10, align: CanvasTextAlign = "left") {
   mono(g, px); g.fillStyle = col; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillText(txt, x, y);
-}
-function dotGrid(g: CanvasRenderingContext2D, W: number, H: number, p: Pal, step = 18) {
-  g.fillStyle = p.line;
-  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) g.fillRect(x, y, 1, 1);
 }
 /** plot area with axes, returns mappers from [0,1]² */
 function frame(g: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, p: Pal) {
@@ -321,7 +317,7 @@ const DRAW: Record<string, Draw> = {
   turtlebot3: (g, W, H, p) => {
     const y = (u: number) => H * 0.56 + Math.sin(u * 5.2) * H * 0.13;
     const xEnd = W * 0.62, X = (u: number) => 20 + u * (xEnd - 20);
-    ([[-17, p.c], [17, p.b]] as [number, string][]).forEach(([off, col]) => {   // red and green floor lines
+    ([[-17, p.c], [17, p.d]] as [number, string][]).forEach(([off, col]) => {   // red and green floor lines
       g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath();
       for (let i = 0; i <= 120; i++) { const u = i / 120, yy = y(u) + off; if (i) g.lineTo(X(u), yy); else g.moveTo(X(u), yy); }
       g.stroke();
@@ -400,12 +396,11 @@ export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
       if (!g) return;
       const cs = getComputedStyle(cv), v = (n: string, f: string) => cs.getPropertyValue(n).trim() || f;
       const pal: Pal = {
-        bg: v("--lab-bg", "#0b0e12"), text: v("--text", "#e9edf1"), muted: v("--muted", "#9aa"), faint: v("--faint", "#667"),
-        line: v("--line-strong", "#2c343f"), a: v("--lab-a", "#c6ff3d"), b: v("--lab-b", "#4cc9ff"), c: v("--s3", "#ff6b9d"), d: v("--s4", "#ffb547"),
+        bg: v("--lab-bg", "#ffffff"), text: v("--text", "#1c1b19"), muted: v("--muted", "#5c5a55"), faint: v("--faint", "#8a8780"),
+        line: v("--line-strong", "#b9b4a9"), a: v("--lab-a", "#1f77b4"), b: v("--lab-b", "#ff7f0e"), c: v("--s3", "#d62728"), d: v("--s4", "#2ca02c"),
       };
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = pal.bg; g.fillRect(0, 0, W, H);
-      dotGrid(g, W, H, pal);
       draw(g, W, H, pal, rng(id.length * 7919 + 13));
     };
     const io = new IntersectionObserver(([e]) => {

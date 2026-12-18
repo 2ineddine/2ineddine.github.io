@@ -136,7 +136,6 @@ export default function NeuralGraph({
     };
     readTheme();
 
-    const pulses: { l: number; t: number; s: number }[] = [];
     let frame = 0, raf = 0, visible = true, t0 = performance.now();
 
     const step = (t: number) => {
@@ -207,14 +206,6 @@ export default function NeuralGraph({
         ctx.stroke();
       });
       ctx.globalAlpha = 1;
-      pulses.forEach((p) => {
-        const l = L[p.l];
-        const x = l.a.x + (l.b.x - l.a.x) * p.t, y = l.a.y + (l.b.y - l.a.y) * p.t;
-        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2);
-        const pc = col(l.color);
-        ctx.fillStyle = pc; ctx.shadowColor = pc; ctx.shadowBlur = 12; ctx.fill();
-        ctx.shadowBlur = 0;
-      });
       sims.forEach((s) => {
         const el = els.current[s.id];
         if (el) el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -${s.r}px)`;
@@ -227,15 +218,6 @@ export default function NeuralGraph({
       frame++;
       if (frame % 90 === 0) readTheme();
       step(now - t0);
-      if (!reduced && L.length) {
-        if (pulses.length < 18 && Math.random() < 0.07) {
-          const { focus: foc } = live.current;
-          const pool = foc ? L.map((l, i) => i).filter((i) => L[i].a.id === foc || L[i].b.id === foc) : [];
-          const idx = pool.length && Math.random() < 0.8 ? pool[(Math.random() * pool.length) | 0] : (Math.random() * L.length) | 0;
-          pulses.push({ l: idx, t: 0, s: 0.008 + Math.random() * 0.01 });
-        }
-        for (let i = pulses.length - 1; i >= 0; i--) { pulses[i].t += pulses[i].s; if (pulses[i].t >= 1) pulses.splice(i, 1); }
-      }
       draw();
       if (!reduced || dragging) raf = requestAnimationFrame(loop);
     };

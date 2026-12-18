@@ -1,6 +1,5 @@
 import React from "react";
 import "../assets/styles/Languages.scss";
-import Accent from "./Accent";
 
 const languages = [
   { name: "French", nameFr: "Français" },
@@ -12,7 +11,7 @@ function Languages({ language = 'en' }: { language?: 'en' | 'fr' }) {
 
   return (
     <section className="languages-container">
-      <h1><Accent>{isFrench ? 'Langues' : 'Languages'}</Accent></h1>
+      <h1>{isFrench ? 'Langues' : 'Languages'}</h1>
 
       <div className="languages-grid">
         {languages.map((item) => (

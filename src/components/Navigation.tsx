@@ -11,7 +11,7 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
 
   const navItems: [string, string][] = fr
     ? [["Accueil", "home"], ["Projets", "projects"], ["Activité", "activity"], ["Compétences", "expertise"], ["Parcours", "history"], ["Langues", "languages"], ["Certifications", "certifications"], ["Langages", "programming-languages"], ["Contact", "contact"]]
-    : [["Home", "home"], ["Projects", "projects"], ["Activity", "activity"], ["Skills", "expertise"], ["Journey", "history"], ["Languages", "languages"], ["Certifications", "certifications"], ["Programming", "programming-languages"], ["Contact", "contact"]];
+    : [["Home", "home"], ["Projects", "projects"], ["Activity", "activity"], ["Skills", "expertise"], ["Experience", "history"], ["Languages", "languages"], ["Certifications", "certifications"], ["Programming", "programming-languages"], ["Contact", "contact"]];
 
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -79,8 +79,7 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
             <MenuIcon />
           </button>
           <button className="nav-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Zineddine Bouhadjira">
-            <span className="nav-brand-mark">ZB</span>
-            <span className="nav-brand-name">Zineddine</span>
+            <span className="nav-brand-name">Zineddine Bouhadjira</span>
           </button>
           <div className="nav-links">
             {navItems.filter((i) => i[1] !== "contact").map(([label, id]) => (
@@ -90,13 +89,13 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
             ))}
           </div>
           <div className="nav-spacer" />
-          <button className="nav-icon-btn nav-theme-btn" aria-label={fr ? "Changer de thème" : "Toggle theme"} onClick={(e) => modeChange?.({ x: e.clientX, y: e.clientY })}>
+          <button className="nav-icon-btn nav-theme-btn" aria-label={fr ? "Changer de thème" : "Toggle theme"} onClick={() => modeChange?.()}>
             <ThemeIcon dark={mode === "dark"} />
           </button>
           <button className="nav-btn lang-btn" onClick={() => onLanguageChange?.(language === "en" ? "fr" : "en")}>
             {language === "en" ? "FR" : "EN"}
           </button>
-          <button className="nav-btn nav-cta" onClick={() => goTo("contact")}>Contact ↗︎</button>
+          <button className="nav-btn nav-cta" onClick={() => goTo("contact")}>Contact</button>
         </div>
       </nav>
 
@@ -105,21 +104,20 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
         <aside id="nav-drawer" className="nav-drawer" role="dialog" aria-modal="true" aria-label="Menu" ref={drawerRef}>
           <div className="nav-drawer-inner">
             <div className="nav-drawer-head">
-              <span className="nav-brand-mark">ZB</span>
+              <span className="nav-drawer-title">Zineddine Bouhadjira</span>
               <button ref={closeRef} className="nav-icon-btn" aria-label={fr ? "Fermer le menu" : "Close menu"} onClick={() => setOpen(false)}>✕</button>
             </div>
             <ul className="nav-drawer-list">
-              {navItems.map(([label, id], i) => (
+              {navItems.map(([label, id]) => (
                 <li key={id}>
                   <button className={`nav-drawer-item${current === id ? " on" : ""}`} aria-current={current === id ? "true" : undefined} onClick={closeAnd(() => goTo(id))}>
-                    <span className="nav-drawer-n">{String(i + 1).padStart(2, "0")}</span>
                     <span className="nav-drawer-label">{label}</span>
                   </button>
                 </li>
               ))}
             </ul>
             <div className="nav-drawer-foot">
-              <button className="nav-drawer-chip" onClick={(e) => modeChange?.({ x: e.clientX, y: e.clientY })}>
+              <button className="nav-drawer-chip" onClick={() => modeChange?.()}>
                 <ThemeIcon dark={mode === "dark"} /> {mode === "dark" ? (fr ? "Mode clair" : "Light mode") : fr ? "Mode sombre" : "Dark mode"}
               </button>
               <button className="nav-drawer-chip" onClick={() => onLanguageChange?.(language === "en" ? "fr" : "en")}>

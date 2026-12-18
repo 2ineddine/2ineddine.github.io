@@ -5,7 +5,7 @@ even downloaded (the site is otherwise blank until React runs). Runs automatical
 (the "postbuild" script). Needs Python 3 + Playwright (`pip install playwright && playwright install chromium`);
 without them it prints a note and leaves the build untouched.
 
-- Renders the English and the French page (dark theme) with every lazy chunk blocked, so the snapshot is
+- Renders the English and the French page (paper theme) with every lazy chunk blocked, so the snapshot is
   exactly React's first render: hero, navigation, placeholders of the right height for the sections below.
 - English goes in #root, French in a <template>; a tiny inline script picks the visitor's language and
   theme before the first paint. React then replaces the snapshot with the live page (createRoot).
@@ -29,7 +29,7 @@ PICK = (
     "var s=localStorage,l=s.getItem('lang'),t=sessionStorage.getItem('theme'),r=document.getElementById('root');"
     "if(l!=='fr'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('fr')===0?'fr':'en';"
     "if(l==='fr'){r.innerHTML=document.getElementById('pre-fr').innerHTML;document.documentElement.lang='fr';}"
-    "if(t==='light'){var m=r.querySelector('.main-container');if(m){m.classList.remove('dark-mode');m.classList.add('light-mode');}}"
+    "if(t==='dark'){var m=r.querySelector('.main-container');if(m){m.classList.remove('light-mode');m.classList.add('dark-mode');}}"
     "}catch(e){}})();</script>"
 )
 
@@ -51,7 +51,7 @@ def snapshot(browser, base: str, lang: str) -> str:
         return r.continue_()
 
     page.route("**/*", route)
-    page.add_init_script(f"try{{localStorage.setItem('lang','{lang}');sessionStorage.setItem('theme','dark')}}catch(e){{}}")
+    page.add_init_script(f"try{{localStorage.setItem('lang','{lang}');sessionStorage.setItem('theme','light')}}catch(e){{}}")
     page.goto(base + "/")
     page.wait_for_selector("#root .hero-name")
     page.wait_for_timeout(300)

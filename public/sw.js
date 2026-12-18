@@ -5,7 +5,7 @@
  * Only same-origin GET requests are touched: the tracking script, GitHub APIs and the contact form go straight to the network.
  * Bump VERSION to drop every cached file.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `zb-${VERSION}`;
 
 self.addEventListener("install", () => self.skipWaiting());

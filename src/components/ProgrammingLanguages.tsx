@@ -5,7 +5,6 @@ import { FaIcon } from "./icons";
 import { FaDef, faBrain, faDatabase, faGears, faLaptopCode, faMicrochip, faTerminal } from "./iconData";
 import NeuralGraph, { GLink, GNode } from "./NeuralGraph";
 import { DOMAIN_DEFS, LANG_DEFS } from "../data/languages";
-import Accent from "./Accent";
 
 const DOMAIN_ICON: Record<string, FaDef> = { "d-ai": faBrain, "d-emb": faMicrochip, "d-data": faDatabase, "d-sys": faGears };
 const LANG_ICON: Record<string, ReactNode> = {
@@ -42,7 +41,7 @@ function ProgrammingLanguages({ language = "en" }: { language?: "en" | "fr" }) {
 
   return (
     <section className="programming-languages">
-      <h1><Accent>{fr ? "Langages de programmation" : "Programming Languages"}</Accent></h1>
+      <h1>{fr ? "Langages de programmation" : "Programming languages"}</h1>
       <div className="gx">
         <NeuralGraph
           nodes={nodes}
@@ -50,7 +49,7 @@ function ProgrammingLanguages({ language = "en" }: { language?: "en" | "fr" }) {
           selected={selected}
           onSelect={(id: string) => { setSelected(id); trackEvent("skill", LANGS.find((l) => l.id === id)?.name || id); }}
           ariaLabel={fr ? "Constellation interactive des langages" : "Interactive languages constellation"}
-          hint={fr ? "Glisser · Survoler · Cliquer" : "Drag · Hover · Click"}
+          hint={fr ? "Cliquez sur un nœud pour le détail, ou déplacez-le." : "Click a node for details, or drag it around."}
           height={520}
         />
 

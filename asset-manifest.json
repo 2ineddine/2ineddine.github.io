@@ -1,21 +1,21 @@
 {
   "files": {
-    "main.css": "/static/css/main.80ead6d4.css",
-    "main.js": "/static/js/main.3555ae5b.js",
-    "static/js/174.124e8b19.chunk.js": "/static/js/174.124e8b19.chunk.js",
-    "static/js/288.2c60f26a.chunk.js": "/static/js/288.2c60f26a.chunk.js",
-    "static/js/257.1720e64c.chunk.js": "/static/js/257.1720e64c.chunk.js",
-    "static/js/549.bbd02e30.chunk.js": "/static/js/549.bbd02e30.chunk.js",
-    "static/js/269.769256ac.chunk.js": "/static/js/269.769256ac.chunk.js",
-    "static/js/729.791b8af8.chunk.js": "/static/js/729.791b8af8.chunk.js",
-    "static/js/498.756c47f2.chunk.js": "/static/js/498.756c47f2.chunk.js",
-    "static/js/760.718bd2bf.chunk.js": "/static/js/760.718bd2bf.chunk.js",
-    "static/js/570.9794e557.chunk.js": "/static/js/570.9794e557.chunk.js",
+    "main.css": "/static/css/main.108161d9.css",
+    "main.js": "/static/js/main.1b11aad6.js",
+    "static/js/174.5c66207e.chunk.js": "/static/js/174.5c66207e.chunk.js",
+    "static/js/288.d6adb500.chunk.js": "/static/js/288.d6adb500.chunk.js",
+    "static/js/257.4041fdfd.chunk.js": "/static/js/257.4041fdfd.chunk.js",
+    "static/js/549.f570b6ad.chunk.js": "/static/js/549.f570b6ad.chunk.js",
+    "static/js/269.8ca31728.chunk.js": "/static/js/269.8ca31728.chunk.js",
+    "static/js/729.a2c523be.chunk.js": "/static/js/729.a2c523be.chunk.js",
+    "static/js/498.c28b9d9f.chunk.js": "/static/js/498.c28b9d9f.chunk.js",
+    "static/js/760.a417a360.chunk.js": "/static/js/760.a417a360.chunk.js",
+    "static/js/570.72ba7578.chunk.js": "/static/js/570.72ba7578.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
     "static/js/872.1940e87c.chunk.js": "/static/js/872.1940e87c.chunk.js",
     "static/js/158.721731d9.chunk.js": "/static/js/158.721731d9.chunk.js",
     "static/js/597.eac54bcb.chunk.js": "/static/js/597.eac54bcb.chunk.js",
-    "static/js/832.29369a5e.chunk.js": "/static/js/832.29369a5e.chunk.js",
+    "static/js/131.51d06fdf.chunk.js": "/static/js/131.51d06fdf.chunk.js",
     "static/js/394.8ea894cb.chunk.js": "/static/js/394.8ea894cb.chunk.js",
     "static/media/jungle-960.webp": "/static/media/jungle-960.ed097e7db2ef5153c4ff.webp",
     "static/media/yolo26-960.webp": "/static/media/yolo26-960.16d03e8f578cc8ff841d.webp",
@@ -37,15 +37,15 @@
     "static/media/txttospeech-640.webp": "/static/media/txttospeech-640.dcbdf26a3939f8374320.webp",
     "static/media/sorbonne-logo.webp": "/static/media/sorbonne-logo.de2ff7ae4580ef91025e.webp",
     "static/media/google-logo.webp": "/static/media/google-logo.c1dafd8828a6deb451f0.webp",
-    "index.html": "/index.html",
     "static/media/ibm-logo.webp": "/static/media/ibm-logo.fc25896f2c68eec579c6.webp",
+    "index.html": "/index.html",
     "static/media/lyon1-logo.webp": "/static/media/lyon1-logo.10dbd74752eea2dfc583.webp",
     "static/media/duke-logo.webp": "/static/media/duke-logo.5730b27fe8cfd6cd4976.webp",
     "static/media/orange-logo.webp": "/static/media/orange-logo.a3ba7e8d78fc54e0fd39.webp",
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.80ead6d4.css",
-    "static/js/main.3555ae5b.js"
+    "static/css/main.108161d9.css",
+    "static/js/main.1b11aad6.js"
   ]
 }

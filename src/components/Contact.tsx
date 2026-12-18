@@ -2,18 +2,16 @@ import React, { useState } from 'react';
 import '../assets/styles/Contact.scss';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import SendIcon from '@mui/icons-material/Send';
 import CopyEmail from './CopyEmail';
 import { EMAIL, FORM_TO } from '../data/site';
 import TextField from '@mui/material/TextField';
 import { trackEvent } from '../lib/tracking';
-import Accent from "./Accent";
 
 function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
   const isFrench = language === 'fr';
 
   const copy = isFrench ? {
-    title: 'Me contacter',
+    title: 'Contact',
     description: 'Pour un poste en data science ou en IA, ou une question sur un projet : écrivez-moi, je réponds rapidement.',
     name: 'Votre nom',
     namePlaceholder: 'Comment vous appelez-vous ?',
@@ -28,7 +26,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     success: 'Votre message a été envoyé.',
     failure: `Le message n’a pas pu être envoyé. Écrivez-moi directement à ${EMAIL}.`,
   } : {
-    title: 'Get in touch',
+    title: 'Contact',
     description: 'For a data science or AI role, or a question about one of my projects: write to me, I reply quickly.',
     name: 'Your Name',
     namePlaceholder: 'What\'s your name?',
@@ -108,7 +106,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     <div>
       <div className="items-container">
         <div className="contact_wrapper">
-          <h1><Accent>{copy.title}</Accent></h1>
+          <h1>{copy.title}</h1>
           <p>{copy.description}</p>
           <CopyEmail language={language} className="in-contact" />
           <Box
@@ -162,7 +160,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
               error={messageError}
               helperText={messageError ? copy.messageError : ""}
             />
-            <Button type="submit" variant="contained" endIcon={<SendIcon />}>
+            <Button type="submit" variant="contained">
               {copy.send}
             </Button>
             {status ? <p role="status" style={{ marginTop: '12px', color: status.ok ? '#3ad77b' : '#ff6b6b' }}>{status.text}</p> : null}

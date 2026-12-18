@@ -1,5 +1,5 @@
 /* ============================================================
-   Polish layer: motion, scroll UX, spotlight…
+   Polish layer: accessibility, filters, copy-email, icons, lazy sections
    ============================================================ */
 :root { --line-strong: rgba(255, 247, 236, .3); }
 .light-mode { --line-strong: rgba(17, 19, 20, .35); }
@@ -8,52 +8,6 @@
 .skip-link { position: fixed; left: 16px; top: -60px; z-index: 5000; padding: 10px 16px; border-radius: 8px; background: var(--yellow); color: var(--on-accent) !important; font-weight: 800; transition: top .2s; }
 .skip-link:focus { top: 16px; }
 :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
-
-/* ---------- Scroll progress ---------- */
-.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2000; pointer-events: none; }
-.scroll-progress > div { height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--yellow); box-shadow: 0 0 12px color-mix(in srgb, var(--yellow) 80%, transparent); }
-
-/* ---------- Scroll reveal ---------- */
-.reveal { opacity: 0; transform: translateY(36px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-.reveal.is-in { opacity: 1; transform: none; }
-@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
-/* transform-only variant: the text is visible from the very first paint (better LCP) and still glides up */
-@keyframes rise-t { from { transform: translateY(22px); } }
-@media (prefers-reduced-motion: no-preference) {
-  .reveal.is-in .projects-grid > *, .reveal.is-in .certifications-grid > *, .reveal.is-in .jr-card, .reveal.is-in .gx > * {
-    animation: rise .7s cubic-bezier(.2, .7, .2, 1) backwards;
-  }
-  @for $i from 2 through 12 {
-    .reveal.is-in .projects-grid > *:nth-child(#{$i}), .reveal.is-in .certifications-grid > *:nth-child(#{$i}) { animation-delay: #{($i - 1) * 70}ms; }
-  }
-  .reveal.is-in .gx > *:nth-child(2) { animation-delay: .12s; }
-  .about-section .content > * { animation: rise .8s cubic-bezier(.2, .7, .2, 1) backwards; }
-  .about-section .content > h1, .about-section .content > .role, .about-section .content > .vision-text { animation-name: rise-t; }
-  @for $i from 1 through 8 { .about-section .content > *:nth-child(#{$i}) { animation-delay: #{$i * 70}ms; } }
-  .about-section .image-wrapper { animation: rise-t 1s .15s cubic-bezier(.2, .7, .2, 1) backwards; }
-}
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
-
-/* ---------- Theme switch: circular reveal ---------- */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) { z-index: 2; }
-
-/* ---------- Hero ---------- */
-/* the glow rests at 78% / 30% and follows the cursor through a compositor-only transform */
-.about-section::after { left: 78% !important; top: 30% !important; right: auto !important; transform: translate3d(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)), 0); transition: transform .8s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
-/* rotating word: an invisible copy with the longest word reserves the tallest layout (no layout shift) */
-.vision-text { display: grid; }
-.vision-text > .vt-live, .vision-text > .vt-sizer { grid-area: 1 / 1; }
-.vision-text > .vt-sizer { visibility: hidden; pointer-events: none; user-select: none; }
-.rot { display: inline-block; color: var(--text); font-weight: 800; padding: 0 .35em; border-radius: 6px; background: color-mix(in srgb, var(--yellow) 28%, transparent); animation: rot-in .5s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes rot-in { from { opacity: 0; transform: translateY(.6em); } }
-.hero-stats { grid-template-columns: repeat(4, auto) !important; max-width: 640px !important; }
-.hero-stats div { padding-right: 34px !important; }
-.hero-stats strong { font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .hero-stats { grid-template-columns: repeat(2, 1fr) !important; } }
-
-/* ---------- Marquee ---------- */
 
 /* ---------- Project filters ---------- */
 .pj-filters { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; margin: 4px 0 30px; }
@@ -68,18 +22,10 @@
 .projects-grid[data-filter='robotics'] .project:not([data-cat='robotics']),
 .projects-grid[data-filter='game ai'] .project:not([data-cat='game ai']) { display: none; }
 
-/* ---------- Card spotlight ---------- */
-.project-featured-shell, .certification-card, .jr-card, .gx-panel, .language-card { position: relative; }
-.project-featured-shell::after, .certification-card::after, .jr-card::after, .gx-panel::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--yellow) 16%, transparent), transparent 62%);
-}
-.project-featured-shell:hover::after, .certification-card:hover::after, .jr-card:hover::after, .gx-panel:hover::after { opacity: 1; }
-
 /* ---------- Copy email ---------- */
 .copy-email { display: inline-flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: .95rem; cursor: pointer; transition: border-color .2s, transform .2s; }
 .copy-email b { padding: 8px 14px; border-radius: 8px; background: var(--yellow); color: var(--on-accent); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
-.copy-email:hover { border-color: var(--yellow); transform: translateY(-2px); }
+.copy-email:hover { border-color: var(--text); }
 .main-container .copy-email { color: var(--text); }
 .copy-email.in-contact { margin: 6px 0 4px; }
 
