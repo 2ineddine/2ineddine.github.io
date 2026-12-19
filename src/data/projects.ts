@@ -25,8 +25,8 @@ const REPO: T = { en: "GitHub Repository", fr: "Dépôt GitHub" };
 export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
   nvidia: {
     alt: {
-      en: "Causal attention map and a validation loss curve falling from 0.46 to 0.19",
-      fr: "Carte d’attention causale et courbe de perte de validation qui passe de 0,46 à 0,19",
+      en: "A reasoning question, the fine-tuned model’s answer in the \\boxed{} format the grader reads, and LoRA adapters on the frozen mixture-of-experts layers",
+      fr: "Une question de raisonnement, la réponse du modèle fine-tuné au format \\boxed{} lu par l’évaluateur, et les adaptateurs LoRA sur les couches gelées du mélange d’experts",
     },
     title: { en: "NVIDIA Nemotron Fine-tuning – Kaggle Competition", fr: "Fine-tuning de NVIDIA Nemotron – compétition Kaggle" },
     text: {
@@ -40,8 +40,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   "credit-scoring": {
     alt: {
-      en: "ROC curves of the blend (AUC 0.796) and the scorecard (AUC 0.752)",
-      fr: "Courbes ROC du blend (AUC 0,796) et de la grille de score (AUC 0,752)",
+      en: "A refused loan application, its default-risk gauge and the four main reasons behind the decision",
+      fr: "Une demande de crédit refusée, sa jauge de risque de défaut et les quatre principales raisons de la décision",
     },
     title: { en: "Explainable Credit Scoring", fr: "Scoring crédit explicable" },
     text: {
@@ -55,8 +55,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   "motor-insurance": {
     alt: {
-      en: "Concentration curve with a Gini of 0.359 and a lift chart of predicted against actual claims by decile",
-      fr: "Courbe de concentration (Gini 0,359) et lift des sinistres prédits et observés par décile",
+      en: "A car and its yearly premium, which is highest for the youngest drivers",
+      fr: "Une voiture et sa prime annuelle, la plus élevée pour les plus jeunes conducteurs",
     },
     title: { en: "Motor Insurance Pricing", fr: "Tarification automobile" },
     text: {
@@ -70,8 +70,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   motion: {
     alt: {
-      en: "Optical flow field around a moving object, tracked with a Kalman filter",
-      fr: "Champ de flot optique autour d’un objet en mouvement, suivi par un filtre de Kalman",
+      en: "Video frames in which a walker is detected, its motion estimated and its track followed",
+      fr: "Des images d’une vidéo où un piéton est détecté, son mouvement estimé et sa trajectoire suivie",
     },
     title: { en: "Motion Detection, Estimation and Tracking on Images", fr: "Détection, estimation et suivi du mouvement dans les images" },
     text: {
@@ -85,8 +85,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   yolo26: {
     alt: {
-      en: "Road in perspective with pothole and crack detection boxes",
-      fr: "Route en perspective avec les boîtes de détection d’un nid-de-poule et d’une fissure",
+      en: "Dashcam view of a road with a pothole and a crack detected",
+      fr: "Vue de caméra embarquée : un nid-de-poule et une fissure détectés sur la route",
     },
     title: { en: "YOLO26 – Pothole and Crack Detection on Roads", fr: "YOLO26 – détection de nids-de-poule et de fissures" },
     text: {
@@ -100,8 +100,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   "labor-code": {
     alt: {
-      en: "Embedding space where a query is linked to its five nearest articles",
-      fr: "Espace d’embeddings où une question est reliée à ses cinq articles les plus proches",
+      en: "A question on paid leave, the article of the French Labour Code it retrieves, and the answer that cites it",
+      fr: "Une question sur les congés payés, l’article du Code du travail retrouvé et la réponse qui le cite",
     },
     title: { en: "Retrieval-Augmented Generation System for French Labor Code", fr: "Système RAG pour le Code du travail" },
     text: {
@@ -118,8 +118,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   "source-separation": {
     alt: {
-      en: "Spectrogram of a music mixture and of the separated singing voice",
-      fr: "Spectrogramme d’un mélange musical et de la voix chantée séparée",
+      en: "A song split by a U-Net into the singing voice and the accompaniment",
+      fr: "Une chanson séparée par un U-Net en voix chantée et accompagnement",
     },
     title: { en: "Singing Voice Separation with Deep U-Net", fr: "Séparation de la voix chantée par U-Net profond" },
     text: {
@@ -133,8 +133,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   matcha: {
     alt: {
-      en: "Straight flow-matching paths from Gaussian noise to speech frames",
-      fr: "Trajectoires droites du flow matching, du bruit gaussien aux trames de parole",
+      en: "Text turned into speech: flow matching draws a mel spectrogram out of noise, then a waveform is produced",
+      fr: "Du texte à la parole : le flow matching fait émerger un spectrogramme mel du bruit, puis une forme d’onde",
     },
     title: { en: "Matcha-TTS Implementation Analysis", fr: "Matcha-TTS : réimplémentation et analyse" },
     text: {
@@ -148,8 +148,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   jungle: {
     alt: {
-      en: "Spectrogram of a forest soundscape with bird calls and insect bands",
-      fr: "Spectrogramme d’un paysage sonore forestier : chants d’oiseaux et bandes d’insectes",
+      en: "A recorder in the rainforest; calls that sound alike are found in the spectrogram",
+      fr: "Un enregistreur en forêt amazonienne ; les cris qui se ressemblent sont retrouvés dans le spectrogramme",
     },
     title: { en: "Self-Supervised Acoustic Representation Learning for Forest Soundscapes", fr: "Apprentissage auto-supervisé de représentations acoustiques de la forêt" },
     text: {
@@ -163,8 +163,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   sevens: {
     alt: {
-      en: "Sevens table with four suits growing out from the sevens and the bot's candidate moves highlighted",
-      fr: "Table de Sevens : les quatre couleurs partent des sept, et les coups candidats du bot sont notés",
+      en: "A Sevens table built out from the sevens, and the bot playing the two of diamonds from its hand",
+      fr: "Une table de Sept construite à partir des 7, et le bot qui joue le 2 de carreau",
     },
     title: { en: "Sevens Card Game – C++ Engine and Strategy", fr: "Jeu de cartes Sevens – moteur C++ et stratégie" },
     text: {
@@ -178,8 +178,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   pincherx: {
     alt: {
-      en: "Side view of a four-joint robot arm inside its torus-shaped workspace, with a pick-and-place path",
-      fr: "Vue de côté du bras à quatre articulations dans son espace de travail en forme de tore, avec une trajectoire de prise et dépose",
+      en: "The four-joint arm reaching a cube inside its reachable workspace, with the path to the drop zone",
+      fr: "Le bras à quatre articulations saisit un cube dans son espace atteignable, avec le trajet vers la zone de dépôt",
     },
     title: { en: "PincherX-100 Robot Arm – Simulation and Control", fr: "Bras robotique PincherX-100 – simulation et commande" },
     text: {
@@ -193,8 +193,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   turtlebot3: {
     alt: {
-      en: "Top view of a robot path following two floor lines, passing obstacles and crossing a corridor scanned by LiDAR",
-      fr: "Vue de dessus : le robot suit deux lignes au sol, contourne des obstacles et traverse un couloir balayé par le LiDAR",
+      en: "TurtleBot3 following the red and green lines, passing an obstacle seen by its LiDAR, then a corridor",
+      fr: "Le TurtleBot3 suit les lignes rouge et verte, contourne un obstacle vu par son LiDAR, puis traverse un couloir",
     },
     title: { en: "TurtleBot3 – Autonomous Navigation Challenges", fr: "TurtleBot3 – défis de navigation autonome" },
     text: {
@@ -208,8 +208,8 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
 
   turtlebot4: {
     alt: {
-      en: "Robot trajectory where the Kalman estimate stays close to the true path while raw odometry drifts, with landmarks and bearing rays",
-      fr: "L’estimation de Kalman reste proche du vrai chemin pendant que l’odométrie dérive ; amers et angles de visée de la caméra",
+      en: "TurtleBot4 sighting a coloured landmark: the EKF estimate stays on the path while wheel odometry drifts",
+      fr: "Le TurtleBot4 vise un repère coloré : l’estimation EKF reste sur la trajectoire quand l’odométrie dérive",
     },
     title: { en: "TurtleBot4 – Camera and Odometry Fusion with an EKF", fr: "TurtleBot4 – fusion caméra-odométrie par EKF" },
     text: {

@@ -335,7 +335,6 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
   return (
     <div className="lab lm" ref={wrap}>
       <div className="lab-head">
-        <span className="lab-file lm-title">{L.title}</span>
         <span className={`lab-status${!learned && pageVisible ? " on" : ""}${learned ? " ok" : ""}`}><i />{statusText}</span>
       </div>
 

@@ -25,11 +25,6 @@ function Footer({ language = "en" }: { language?: "en" | "fr" }) {
           <a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
         </div>
       </div>
-      <p className="ft-colophon">
-        {fr
-          ? "Composé en Source Serif 4 et IBM Plex Mono. Les figures sont dessinées dans votre navigateur à partir des chiffres publiés par chaque projet ; le modèle de langage en haut de la page s’entraîne sur votre appareil."
-          : "Set in Source Serif 4 and IBM Plex Mono. The figures are drawn in your browser from the numbers each project reports; the language model at the top of the page trains on your device."}
-      </p>
       <div className="ft-bottom">
         <span>{fr ? "Heure de Paris" : "Paris time"} {time}</span>
         <span>

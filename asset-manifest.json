@@ -1,8 +1,8 @@
 {
   "files": {
-    "main.css": "/static/css/main.108161d9.css",
-    "main.js": "/static/js/main.1b11aad6.js",
-    "static/js/174.5c66207e.chunk.js": "/static/js/174.5c66207e.chunk.js",
+    "main.css": "/static/css/main.91974d86.css",
+    "main.js": "/static/js/main.60e07488.js",
+    "static/js/174.773971f6.chunk.js": "/static/js/174.773971f6.chunk.js",
     "static/js/288.d6adb500.chunk.js": "/static/js/288.d6adb500.chunk.js",
     "static/js/257.4041fdfd.chunk.js": "/static/js/257.4041fdfd.chunk.js",
     "static/js/549.f570b6ad.chunk.js": "/static/js/549.f570b6ad.chunk.js",
@@ -10,7 +10,7 @@
     "static/js/729.a2c523be.chunk.js": "/static/js/729.a2c523be.chunk.js",
     "static/js/498.c28b9d9f.chunk.js": "/static/js/498.c28b9d9f.chunk.js",
     "static/js/760.a417a360.chunk.js": "/static/js/760.a417a360.chunk.js",
-    "static/js/570.72ba7578.chunk.js": "/static/js/570.72ba7578.chunk.js",
+    "static/js/570.e41e13c7.chunk.js": "/static/js/570.e41e13c7.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
     "static/js/872.1940e87c.chunk.js": "/static/js/872.1940e87c.chunk.js",
     "static/js/158.721731d9.chunk.js": "/static/js/158.721731d9.chunk.js",
@@ -45,7 +45,7 @@
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.108161d9.css",
-    "static/js/main.1b11aad6.js"
+    "static/css/main.91974d86.css",
+    "static/js/main.60e07488.js"
   ]
 }

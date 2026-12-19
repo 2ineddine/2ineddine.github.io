@@ -170,8 +170,7 @@
 
 /* ---------- Figures drawn live (language model, graphs) ---------- */
 .main-container .lab { border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); }
-.main-container .lab-head { font-family: var(--font-body); }
-.main-container .lm-title { font-family: var(--font-body); font-size: .95rem; font-weight: 600; }
+.main-container .lab-head { justify-content: flex-end; font-family: var(--font-body); }
 .main-container .lab-status { font-family: var(--font-mono); }
 .main-container .lab-status.on i { background: var(--lab-b); }
 .main-container .lab-status.ok { color: var(--s4); i { background: var(--s4); } }
@@ -348,7 +347,6 @@
   color: var(--link) !important; text-decoration: underline;
   &:hover { background: none; color: var(--text) !important; transform: none; }
 }
-.main-container .ft-colophon { max-width: 46em; margin: 34px 0 0; font-size: .92rem; font-style: italic; line-height: 1.55; color: var(--muted); }
 .main-container .ft-bottom { margin-top: 20px; padding: 14px 0 28px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: .76rem; color: var(--muted); }
 .main-container .ft-bottom button { font-weight: 400; margin-right: 0 !important; }
 
