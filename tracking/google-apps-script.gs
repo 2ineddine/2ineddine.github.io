@@ -6,6 +6,7 @@
  * consent column: "yes" = clicked Accept, "implied" = did not answer the banner (counted as consent).
  * A visitor who clicks Decline sends a "withdraw" message: their rows are deleted.
  *
+ * v5: the contact form is delivered by this script (message_), not by FormSubmit any more.
  * v4 adds: source, email copied (with an alert), skills explored, filters used, time per section, left from,
  * active time, language/theme switches, page load. New columns are added at the end automatically.
  *
@@ -56,6 +57,7 @@ function doPost(e) {
   const alerts = [];
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.kind === 'message') return message_(d);   // contact form: always delivered, whatever the consent
     const sid = clean_(d.sid, 40);
     if (d.kind === 'withdraw') { withdraw_(sheet_(), sid, clean_(d.visitor, 40)); return ok_(); }
     if (!sid || /[^a-z0-9]/i.test(sid)) return ok_();
@@ -135,6 +137,36 @@ function doPost(e) {
   return failure ? ContentService.createTextOutput('error: ' + failure) : ok_();
 }
 
+// Contact form: emails you the visitor's message. Reply in Gmail and it goes to the visitor
+// (Reply-To is their address when they gave one). Answers JSON so the form can say "sent" only when it was.
+function message_(d) {
+  const out = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  if (d.website) return out({ ok: true });   // hidden field filled = spam bot: pretend it worked
+  const name = String(d.name || '').trim().slice(0, 120);
+  const contact = String(d.contact || '').trim().slice(0, 160);
+  const text = String(d.message || '').trim().slice(0, 5000);
+  if (!name || !contact || !text) return out({ ok: false, error: 'missing field' });
+  try {
+    const isMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    const body = [
+      'Name: ' + name,
+      'Email / phone: ' + contact,
+      'Language: ' + (d.lang || '-'),
+      '',
+      text,
+      '',
+      isMail ? '(Reply to this email to answer ' + name + '.)' : '(No email given: contact them at the number above.)',
+    ].join('\n');
+    const opts = { name: 'Portfolio contact form' };
+    if (isMail) opts.replyTo = contact;
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Portfolio message from ' + name, body, opts);
+    return out({ ok: true });
+  } catch (err) {
+    console.error(err);
+    return out({ ok: false, error: String(err) });
+  }
+}
+
 // Visitor clicked Decline: delete this visit's row and every row with their visitor ID.
 function withdraw_(sh, sid, visitor) {
   const values = sh.getDataRange().getValues();
@@ -159,7 +191,7 @@ function notify_(kind, d, consent) {
   try {
     const opt = (label, v) => (v ? label + v : null);
     const lines = [
-      kind === 'contact' ? 'This visitor just sent you a message through the contact form (see your Gmail inbox).\n' : null,
+      kind === 'contact' ? 'This visitor just sent you a message through the contact form (it arrives as a separate "Portfolio message from" email).\n' : null,
       kind === 'copy' ? 'This visitor just copied your email address: a message may be on its way.\n' : null,
       'Source: ' + (d.source || '-'),
       'Link tag: ' + (d.ref || '- (no ?ref= in the link)'),
@@ -281,7 +313,7 @@ function doGet() {
     let weekly;
     try { weekly = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'weeklySummary') ? 'on' : 'off - run installTriggers once in the editor'; }
     catch (err) { weekly = 'unknown - run installTriggers once in the editor'; }
-    return ContentService.createTextOutput('ok v4 - visits go to the "' + SHEET_NAME + '" tab of "' + ss.getName() + '" - email alerts: ' + mail + ' - weekly summary: ' + weekly);
+    return ContentService.createTextOutput('ok v5 - contact form: on - visits go to the "' + SHEET_NAME + '" tab of "' + ss.getName() + '" - email alerts: ' + mail + ' - weekly summary: ' + weekly);
   } catch (err) {
     return ContentService.createTextOutput('error: ' + err);
   }

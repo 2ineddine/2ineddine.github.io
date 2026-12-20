@@ -3,7 +3,7 @@ import '../assets/styles/Contact.scss';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CopyEmail from './CopyEmail';
-import { EMAIL, FORM_TO } from '../data/site';
+import { EMAIL, FORM_TO, TRACK_URL } from '../data/site';
 import TextField from '@mui/material/TextField';
 import { trackEvent } from '../lib/tracking';
 
@@ -20,6 +20,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     message: 'Message',
     messagePlaceholder: 'Envoyez-moi vos demandes ou questions',
     send: 'Envoyer',
+    sending: 'Envoi…',
     nameError: 'Veuillez saisir votre nom',
     emailError: 'Veuillez saisir votre email ou votre numéro',
     messageError: 'Veuillez saisir votre message',
@@ -35,6 +36,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
     message: 'Message',
     messagePlaceholder: 'Send me any inquiries or questions',
     send: 'Send',
+    sending: 'Sending…',
     nameError: 'Please enter your name',
     emailError: 'Please enter your email or phone number',
     messageError: 'Please enter the message',
@@ -50,6 +52,8 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
   const [emailError, setEmailError] = useState<boolean>(false);
   const [messageError, setMessageError] = useState<boolean>(false);
   const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [website, setWebsite] = useState('');   // hidden field: only spam bots fill it
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -66,28 +70,42 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
       return;
     }
 
-    try {
-      const response = await fetch(`https://formsubmit.co/ajax/${FORM_TO}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          message: trimmedMessage,
-          _subject: 'New message from portfolio',
-          _captcha: 'false',
-          _template: 'table',
-        }),
-      });
+    if (sending) return;
+    setSending(true);
+    setStatus(null);
+    const msg = { name: trimmedName, contact: trimmedEmail, message: trimmedMessage };
 
+    // 1) Google Apps Script (emails the message to the inbox; answers {"ok":true} only once it is sent).
+    // 2) If that fails, FormSubmit. Each attempt is capped so the visitor never waits for minutes.
+    const withTimeout = async (url: string, init: RequestInit, ms: number) => {
+      const ctl = new AbortController();
+      const timer = window.setTimeout(() => ctl.abort(), ms);
+      try { return await fetch(url, { ...init, signal: ctl.signal }); } finally { window.clearTimeout(timer); }
+    };
+    const viaScript = async () => {
+      if (!TRACK_URL) return false;
+      // text/plain body = "simple" request: no CORS preflight, which Apps Script can't answer.
+      const r = await withTimeout(TRACK_URL, { method: 'POST', body: JSON.stringify({ kind: 'message', lang: language, website, ...msg }) }, 20000);
+      const result = await r.json().catch(() => ({}));
+      return r.ok && result.ok === true;
+    };
+    const viaFormSubmit = async () => {
+      const r = await withTimeout(`https://formsubmit.co/ajax/${FORM_TO}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName, email: trimmedEmail, message: trimmedMessage,
+          _subject: 'New message from portfolio', _captcha: 'false', _template: 'table', _honey: website,
+        }),
+      }, 20000);
       // FormSubmit answers 200 even when it refuses a message (e.g. address not activated yet), so check the body too.
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || String(result.success) !== 'true') {
-        throw new Error(result.message || 'FormSubmit request failed');
-      }
+      const result = await r.json().catch(() => ({}));
+      return r.ok && String(result.success) === 'true';
+    };
+
+    try {
+      const sent = (await viaScript().catch(() => false)) || (await viaFormSubmit().catch(() => false));
+      if (!sent) throw new Error('not delivered');
 
       setStatus({ text: copy.success, ok: true });
       trackEvent('contact');
@@ -99,6 +117,8 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
       setMessageError(false);
     } catch (error) {
       setStatus({ text: copy.failure, ok: false });
+    } finally {
+      setSending(false);
     }
   };
 
@@ -160,8 +180,11 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
               error={messageError}
               helperText={messageError ? copy.messageError : ""}
             />
-            <Button type="submit" variant="contained">
-              {copy.send}
+            <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1} autoComplete="off" aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
+            <Button type="submit" variant="contained" disabled={sending} aria-busy={sending}>
+              {sending ? copy.sending : copy.send}
             </Button>
             {status ? <p role="status" style={{ marginTop: '12px', color: status.ok ? '#3ad77b' : '#ff6b6b' }}>{status.text}</p> : null}
           </Box>
