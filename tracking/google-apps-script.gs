@@ -6,7 +6,8 @@
  * consent column: "yes" = clicked Accept, "implied" = did not answer the banner (counted as consent).
  * A visitor who clicks Decline sends a "withdraw" message: their rows are deleted.
  *
- * v5: the contact form is delivered by this script (message_), not by FormSubmit any more.
+ * v5: the contact form is delivered by this script (message_), not by FormSubmit any more, and every email
+ * goes to NOTIFY_TO (before, it went to the Google account owning the script). Tracking itself is unchanged.
  * v4 adds: source, email copied (with an alert), skills explored, filters used, time per section, left from,
  * active time, language/theme switches, page load. New columns are added at the end automatically.
  *
@@ -15,6 +16,7 @@
  */
 
 const SHEET_NAME = 'Visits';
+const NOTIFY_TO = 'zed.bouhadjira@gmail.com';   // every email of this script (messages, alerts, weekly) goes here
 const EMAIL_EACH_VISIT = true;   // one email per new visit (Apps Script quota: ~100 emails/day)
 const EMAIL_CONTACT = true;      // email when a visitor sends the contact form (with who they are)
 const EMAIL_COPY = true;         // email when a visitor copies your email address (they are about to write)
@@ -159,7 +161,7 @@ function message_(d) {
     ].join('\n');
     const opts = { name: 'Portfolio contact form' };
     if (isMail) opts.replyTo = contact;
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Portfolio message from ' + name, body, opts);
+    MailApp.sendEmail(NOTIFY_TO, 'Portfolio message from ' + name, body, opts);
     return out({ ok: true });
   } catch (err) {
     console.error(err);
@@ -215,7 +217,7 @@ function notify_(kind, d, consent) {
       'All visits: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
     ].filter((l) => l !== null);
     const subject = (kind === 'contact' ? 'Portfolio CONTACT from: ' : kind === 'copy' ? 'Portfolio: email COPIED by ' : 'Portfolio visit: ') + who_(d, consent);
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, lines.join('\n'));
+    MailApp.sendEmail(NOTIFY_TO, subject, lines.join('\n'));
   } catch (err) {
     console.error(err);   // a mail problem must never stop the visit being recorded
   }
@@ -289,7 +291,7 @@ function weeklySummary() {
     '',
     'All visits: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
   ].join('\n');
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Portfolio weekly: ' + rows.length + ' visits, ' + contacts.length + ' messages', body);
+  MailApp.sendEmail(NOTIFY_TO, 'Portfolio weekly: ' + rows.length + ' visits, ' + contacts.length + ' messages', body);
 }
 
 /** Run ONCE from the editor: weekly summary (Monday ~8am) + daily clean-up of rows older than KEEP_MONTHS. */
@@ -321,7 +323,7 @@ function doGet() {
 
 /** Run this ONCE from the editor (select testEmail > Run): it asks for the "send email" permission and mails you a test. */
 function testEmail() {
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Portfolio tracking: test email', 'If you read this, visit alerts will work.');
+  MailApp.sendEmail(NOTIFY_TO, 'Portfolio tracking: test email', 'If you read this, visit alerts will work.');
 }
 function ok_() { return ContentService.createTextOutput('ok'); }
 
