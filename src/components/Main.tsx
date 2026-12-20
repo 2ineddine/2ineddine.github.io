@@ -37,7 +37,7 @@ function Main({ language = "en" }: { language?: "en" | "fr" }) {
         <div className="hero-grid">
           <div className="hero-copy">
             <p className="hero-role">Data scientist · {fr ? "ingénieur IA" : "AI engineer"} · France</p>
-            <h1 className="hero-name">Zineddine Bouhadjira</h1>
+            <h1 className="hero-name">Zineddine <em>Bouhadjira.</em></h1>
             <p className="hero-lead">
               {fr
                 ? "Je construis des modèles de machine learning pour le risque de crédit et la tarification d’assurance, et des systèmes de deep learning pour l’image, le son et le texte."

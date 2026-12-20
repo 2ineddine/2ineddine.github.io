@@ -21,7 +21,8 @@ import './index.scss';
 import './assets/styles/theme.scss'; // keep last so it overrides component styles
 import './assets/styles/polish.scss';
 import './assets/styles/mobile.scss';
-import './assets/styles/paper.scss'; // the site's skin (a printed technical report): loaded last, overrides theme/polish/nav
+import './assets/styles/paper.scss'; // base skin: flat layout, figures, lists
+import './assets/styles/grove.scss'; // look: forest green on warm white, DM Sans + DM Serif italic accents, soft rounded cards
 
 // Everything below the fold is code-split. `webpackPrefetch` fetches each chunk at idle priority after the page has loaded,
 // so by the time a section scrolls into view its code is already in the cache (and it never competes with the first paint).
@@ -55,8 +56,8 @@ function App() {
     useEffect(() => {
         try { sessionStorage.setItem('theme', mode); } catch { /* private mode */ }
         document.documentElement.dataset.theme = mode;
-        document.body.style.background = mode === 'dark' ? '#161513' : '#f7f5f0';
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#161513' : '#f7f5f0');
+        document.body.style.background = mode === 'dark' ? '#16211b' : '#f7f7ef';
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#16211b' : '#f7f7ef');
     }, [mode]);
     useEffect(() => { write('lang', language); document.documentElement.lang = language; }, [language]);
 
@@ -79,14 +80,14 @@ function App() {
         />
         <main>
             <Main language={language} />
-            <LazySection id="projects" loader={loadProject} language={language} minHeight={3898} minHeightMobile={762} />
-            <LazySection id="activity" loader={loadActivity} language={language} minHeight={746} minHeightMobile={815} />
-            <LazySection id="expertise" loader={loadExpertise} language={language} minHeight={806} minHeightMobile={1220} />
-            <LazySection id="history" loader={loadTimeline} language={language} minHeight={938} minHeightMobile={1140} />
-            <LazySection id="languages" loader={loadLanguages} language={language} minHeight={244} minHeightMobile={186} />
-            <LazySection id="certifications" loader={loadCertifications} language={language} minHeight={1099} minHeightMobile={1787} />
-            <LazySection id="programming-languages" loader={loadProgramming} language={language} minHeight={714} minHeightMobile={1029} />
-            <LazySection id="contact" loader={loadContact} language={language} minHeight={708} minHeightMobile={768} idleMount={false} />
+            <LazySection id="projects" loader={loadProject} language={language} minHeight={4139} minHeightMobile={819} />
+            <LazySection id="activity" loader={loadActivity} language={language} minHeight={786} minHeightMobile={859} />
+            <LazySection id="expertise" loader={loadExpertise} language={language} minHeight={839} minHeightMobile={1280} />
+            <LazySection id="history" loader={loadTimeline} language={language} minHeight={974} minHeightMobile={1212} />
+            <LazySection id="languages" loader={loadLanguages} language={language} minHeight={277} minHeightMobile={211} />
+            <LazySection id="certifications" loader={loadCertifications} language={language} minHeight={1133} minHeightMobile={1811} />
+            <LazySection id="programming-languages" loader={loadProgramming} language={language} minHeight={747} minHeightMobile={1146} />
+            <LazySection id="contact" loader={loadContact} language={language} minHeight={750} minHeightMobile={801} idleMount={false} />
         </main>
         <Footer language={language} />
         <ConsentBanner language={language} />

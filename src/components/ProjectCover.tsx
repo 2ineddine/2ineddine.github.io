@@ -40,10 +40,11 @@ function mix(a: string, b: string, t: number) {
 }
 
 /* ---------- text ---------- */
-const FAM = { serif: "'Source Serif 4', Georgia, serif", mono: "'IBM Plex Mono', ui-monospace, monospace" };
+const FAM = { serif: "'DM Sans', system-ui, sans-serif", mono: "'IBM Plex Mono', ui-monospace, monospace" };
+const ITALIC = "'DM Serif Display', Georgia, serif";
 type Fam = keyof typeof FAM;
 function font(g: CanvasRenderingContext2D, px: number, fam: Fam = "mono", weight = 400, italic = false) {
-  g.font = `${italic ? "italic " : ""}${weight} ${px}px ${FAM[fam]}`;
+  g.font = italic ? `italic 400 ${px * 1.08}px ${ITALIC}` : `${weight} ${px}px ${FAM[fam]}`;
 }
 function txt(g: CanvasRenderingContext2D, s: string, x: number, y: number, col: string, px = 10, align: CanvasTextAlign = "left", fam: Fam = "mono", weight = 400, italic = false) {
   font(g, px, fam, weight, italic); g.fillStyle = col; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillText(s, x, y);
@@ -751,6 +752,74 @@ const DRAW: Record<string, Draw> = {
     row(32, "wheel odometry", p.b, [6, 4], 1.6);
     if (!n) row(46, "camera → landmark", p.a, [3, 3], 1.3);
     if (!n) txt(g, "TurtleBot4 · EKF", 16, 18, p.muted, 9.5);
+  },
+
+  // three documents read on the machine, 17 checks, and the file that fails one goes to a person; all of it stays local
+  "kyc-agent": (g, W, H, p) => {
+    const n = W < 460, pad = 16, soft = mix(p.text, p.bg, 0.86), paper = mix(p.bg, p.text, 0.025);
+    // the machine boundary: nothing crosses it
+    rr(g, pad - 6, n ? 26 : 30, W - 2 * pad + 12, H - (n ? 34 : 40), 8);
+    g.setLineDash([5, 4]); g.strokeStyle = p.line; g.lineWidth = 1.2; g.stroke(); g.setLineDash([]);
+    txt(g, n ? "local model · nothing leaves" : "on this machine · local Mistral · no document leaves", pad, n ? 19 : 22, p.muted, 9.5);
+    // documents: ID with photo and MRZ, payslip, bank statement
+    const dw = n ? 50 : 72, dh = n ? 36 : 50, dx = pad + 6, gapD = n ? 8 : 12;
+    const top = n ? 38 : 48;
+    const docs = n ? ["ID", "payslip", "statement"] : ["ID", "payslip", "bank statement"];
+    docs.forEach((lab, i) => {
+      const y = top + i * (dh + gapD + (n ? 4 : 6));
+      rr(g, dx, y, dw, dh, 3); g.fillStyle = paper; g.fill(); g.strokeStyle = p.line; g.lineWidth = 1; g.stroke();
+      if (i === 0) {
+        g.fillStyle = mix(p.a, p.bg, 0.6); g.fillRect(dx + 5, y + 5, dw * 0.28, dh * 0.5);
+        for (let k = 0; k < 3; k++) { g.fillStyle = soft; g.fillRect(dx + dw * 0.4, y + 6 + k * 6, dw * (0.5 - k * 0.08), 3); }
+        font(g, n ? 5 : 6.5); g.fillStyle = p.muted; g.textAlign = "left";
+        g.fillText(n ? "P<FRA<<<<<" : "P<FRA<<<<<<<<", dx + 4, y + dh - 9); g.fillText(n ? "12AB3456<7" : "12AB3456<7FRA", dx + 4, y + dh - 3);
+      } else {
+        for (let k = 0; k < 4; k++) { g.fillStyle = soft; g.fillRect(dx + 5, y + 6 + k * (dh - 12) / 4, (dw - 10) * (k === 3 ? 0.5 : 0.9 - k * 0.1), 3); }
+        g.fillStyle = mix(p.text, p.bg, 0.5); g.fillRect(dx + dw - 22, y + dh - 9, 17, 3);
+      }
+      txt(g, lab, dx + dw + 6, y + dh / 2 + 3, p.faint, n ? 8.5 : 9.5);
+    });
+    // reading: OCR + model -> record
+    const lx = dx + dw + (n ? 50 : 88), lw = n ? 58 : 92, lh = n ? 86 : 122, ly = top + (3 * dh + 2 * (gapD + (n ? 4 : 6)) - lh) / 2;
+    rr(g, lx, ly, lw, lh, 4); g.fillStyle = p.bg; g.fill(); g.strokeStyle = p.text; g.lineWidth = 1.2; g.stroke();
+    txt(g, "read", lx + 8, ly + (n ? 14 : 17), p.text, n ? 10.5 : 12, "left", "serif", 600);
+    const fields = n ? ["name", "birth", "income"] : ["name", "date of birth", "income", "IBAN"];
+    fields.forEach((f, i) => {
+      const y = ly + (n ? 28 : 34) + i * (n ? 17 : 21);
+      txt(g, f, lx + 8, y, p.muted, n ? 8 : 9);
+      g.fillStyle = mix(p.a, p.bg, 0.55); g.fillRect(lx + 8, y + 3, (lw - 16) * (0.85 - (i % 3) * 0.15), n ? 3 : 4);
+    });
+    txt(g, "OCR + Mistral", lx + lw / 2, ly + lh + 13, p.faint, 9, "center");
+    arrow(g, dx + dw + (n ? 34 : 70), ly + lh / 2, lx - 5, ly + lh / 2, p.faint);
+    // checks
+    const cx = lx + lw + (n ? 14 : 30), cw = n ? 64 : 104;
+    const checks: [string, boolean][] = n
+      ? [["MRZ", true], ["sanctions", true], ["income", false], ["IBAN", true]]
+      : [["MRZ check digits", true], ["sanctions list", true], ["income vs payslip", false], ["IBAN valid", true], ["address match", true]];
+    txt(g, "17 checks", cx, ly - 6, p.muted, 9.5);
+    checks.forEach(([c, ok], i) => {
+      const y = ly + 8 + i * (n ? 19 : 22);
+      g.strokeStyle = ok ? p.d : p.c; g.lineWidth = 2; g.beginPath();
+      if (ok) { g.moveTo(cx, y); g.lineTo(cx + 3.5, y + 4); g.lineTo(cx + 10, y - 4); }
+      else { g.moveTo(cx + 1, y - 4); g.lineTo(cx + 9, y + 4); g.moveTo(cx + 9, y - 4); g.lineTo(cx + 1, y + 4); }
+      g.stroke();
+      txt(g, c, cx + 15, y + 4, ok ? p.text : p.c, n ? 9 : 10.5, "left", "serif");
+    });
+    arrow(g, lx + lw + 4, ly + lh / 2, cx - 6, ly + lh / 2, p.faint);
+    // outcome: a person reviews, the decision goes into a hash-chained audit trail
+    const ox = cx + cw + (n ? 8 : 16), ow = W - pad - ox, oy = ly + (n ? 0 : 4);
+    const hx = ox + ow / 2, hr = n ? 7 : 9;
+    g.fillStyle = p.text; g.beginPath(); g.arc(hx, oy + hr, hr, 0, 7); g.fill();
+    g.beginPath(); g.arc(hx, oy + hr * 2 + hr * 1.9, hr * 1.7, Math.PI, 0); g.fill();
+    txt(g, n ? "review" : "human review", hx, oy + hr * 5.4, p.c, n ? 9.5 : 11, "center", "serif", 600);
+    arrow(g, cx + cw - (n ? 4 : 10), ly + 8 + 2 * (n ? 19 : 22), hx - hr * 2.2, oy + hr * 2.6, p.c);
+    const by = oy + hr * 5.4 + (n ? 14 : 20), bs = n ? 10 : 14, nb = 3, bw = nb * bs + (nb - 1) * (n ? 5 : 7);
+    for (let k = 0; k < nb; k++) {
+      const x = hx - bw / 2 + k * (bs + (n ? 5 : 7));
+      g.strokeStyle = p.muted; g.lineWidth = 1.2; g.strokeRect(x, by, bs, bs);
+      if (k) pline(g, [[x - (n ? 5 : 7), by + bs / 2], [x, by + bs / 2]], p.muted, 1.2);
+    }
+    txt(g, n ? "audit" : "audit trail", hx, by + bs + 12, p.faint, 9, "center");
   },
 };
 

@@ -220,4 +220,19 @@ export const PROJECT_CONTENT: Record<ProjectId, ProjectContent> = {
     stack: ["ROS 2", "EKF", "OpenCV", "PnP"],
     links: [{ href: GH + "TurtleBot4", label: REPO }],
   },
+
+  "kyc-agent": {
+    alt: {
+      en: "An ID, a payslip and a bank statement read on the machine, checked against 17 rules; the file that fails a check goes to a person",
+      fr: "Une pièce d’identité, une fiche de paie et un relevé bancaire lus sur la machine, contrôlés par 17 règles ; le dossier qui échoue part en revue humaine",
+    },
+    title: { en: "GenAI KYC Assistant – Local Document Agent", fr: "Assistant KYC génératif – agent documentaire local" },
+    text: {
+      en: "Bank-account onboarding assistant: it reads an ID, a payslip and a bank statement with OCR and a local Mistral model (Ministral 3 3B on Ollama, CPU-only) into Pydantic records, then a LangGraph workflow applies 17 checks taken from public AML guidance. The passport MRZ is parsed by code and compared with what the model read, so an altered field shows up. Clean files are approved; every other file goes to a person with a briefing written by the model, and each step lands in a hash-chained audit trail. No document leaves the machine (GDPR). 97.5% of fields read exactly on 180 synthetic documents, and all 36 planted anomalies caught by the right rule.",
+      fr: "Assistant d’ouverture de compte bancaire : il lit une pièce d’identité, une fiche de paie et un relevé bancaire par OCR et un modèle Mistral local (Ministral 3 3B sous Ollama, sur CPU) pour en tirer des enregistrements Pydantic, puis un workflow LangGraph applique 17 contrôles issus des recommandations publiques de lutte anti-blanchiment. La bande MRZ du passeport est décodée par le code et comparée à la lecture du modèle, si bien qu’un champ modifié est repéré. Les dossiers propres sont validés ; tous les autres partent vers une personne avec une note rédigée par le modèle, et chaque étape est inscrite dans un journal d’audit chaîné par hachage. Aucun document ne quitte la machine (RGPD). 97,5 % des champs lus exactement sur 180 documents synthétiques, et les 36 anomalies introduites détectées par la bonne règle.",
+    },
+    metric: { value: { en: "36 / 36", fr: "36 / 36" }, label: { en: "planted anomalies caught · 97.5% fields exact", fr: "anomalies détectées · 97,5 % de champs exacts" } },
+    stack: ["Ollama", "Mistral", "LangGraph", "Pydantic", "OCR"],
+    links: [{ href: GH + "kyc-document-agent", label: REPO }],
+  },
 };

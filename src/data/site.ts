@@ -12,6 +12,7 @@ export const TRACK_URL = process.env.REACT_APP_TRACK_URL || "";
 
 // Order and category of the project cards; their content is in projects.ts.
 export const PROJECTS = [
+  { id: "kyc-agent", title: "GenAI KYC Assistant – Local Document Agent", cat: "LLM" },
   { id: "nvidia", title: "NVIDIA Nemotron Fine-tuning – Kaggle Competition", cat: "LLM" },
   { id: "credit-scoring", title: "Explainable Credit Scoring", cat: "ML" },
   { id: "motor-insurance", title: "Motor Insurance Pricing", cat: "ML" },

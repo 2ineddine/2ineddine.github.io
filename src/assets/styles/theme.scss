@@ -2,10 +2,10 @@
    Zama-inspired theme — PP Telegraf, yellow on ink / cream
    Loaded last so it overrides the per-component styles.
    ============================================================ */
-/* @font-face for Source Serif 4 / IBM Plex Mono (WOFF2, preloaded, SIL Open Font License) is declared inline in public/index.html */
+/* @font-face for DM Sans / DM Serif Display / IBM Plex Mono (WOFF2, preloaded, SIL Open Font License) is declared inline in public/index.html */
 
 :root {
-  --font-body: 'Source Serif 4', 'Source Serif Fallback', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', 'DM Sans Fallback', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-heading: var(--font-body);
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 0;

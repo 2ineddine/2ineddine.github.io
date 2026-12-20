@@ -1,22 +1,23 @@
 {
   "files": {
-    "main.css": "/static/css/main.91974d86.css",
-    "main.js": "/static/js/main.60e07488.js",
-    "static/js/174.773971f6.chunk.js": "/static/js/174.773971f6.chunk.js",
-    "static/js/288.d6adb500.chunk.js": "/static/js/288.d6adb500.chunk.js",
+    "main.css": "/static/css/main.a7993edd.css",
+    "main.js": "/static/js/main.32317a6e.js",
+    "static/js/174.1ce1f9eb.chunk.js": "/static/js/174.1ce1f9eb.chunk.js",
+    "static/js/288.6bf02c3d.chunk.js": "/static/js/288.6bf02c3d.chunk.js",
     "static/js/257.4041fdfd.chunk.js": "/static/js/257.4041fdfd.chunk.js",
     "static/js/549.f570b6ad.chunk.js": "/static/js/549.f570b6ad.chunk.js",
     "static/js/269.8ca31728.chunk.js": "/static/js/269.8ca31728.chunk.js",
     "static/js/729.a2c523be.chunk.js": "/static/js/729.a2c523be.chunk.js",
     "static/js/498.c28b9d9f.chunk.js": "/static/js/498.c28b9d9f.chunk.js",
     "static/js/760.a417a360.chunk.js": "/static/js/760.a417a360.chunk.js",
-    "static/js/570.e41e13c7.chunk.js": "/static/js/570.e41e13c7.chunk.js",
+    "static/js/570.408b893b.chunk.js": "/static/js/570.408b893b.chunk.js",
     "static/js/206.117ed5c5.chunk.js": "/static/js/206.117ed5c5.chunk.js",
     "static/js/872.1940e87c.chunk.js": "/static/js/872.1940e87c.chunk.js",
     "static/js/158.721731d9.chunk.js": "/static/js/158.721731d9.chunk.js",
     "static/js/597.eac54bcb.chunk.js": "/static/js/597.eac54bcb.chunk.js",
     "static/js/131.51d06fdf.chunk.js": "/static/js/131.51d06fdf.chunk.js",
     "static/js/394.8ea894cb.chunk.js": "/static/js/394.8ea894cb.chunk.js",
+    "static/js/472.068eeec3.chunk.js": "/static/js/472.068eeec3.chunk.js",
     "static/media/jungle-960.webp": "/static/media/jungle-960.ed097e7db2ef5153c4ff.webp",
     "static/media/yolo26-960.webp": "/static/media/yolo26-960.16d03e8f578cc8ff841d.webp",
     "static/media/sources-separation-960.webp": "/static/media/sources-separation-960.bb276480db4e11765e93.webp",
@@ -45,7 +46,7 @@
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.91974d86.css",
-    "static/js/main.60e07488.js"
+    "static/css/main.a7993edd.css",
+    "static/js/main.32317a6e.js"
   ]
 }

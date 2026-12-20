@@ -1,7 +1,11 @@
 Fonts used on this site (self-hosted, subset to Latin characters)
 
-source-serif-4.woff2, source-serif-4-italic.woff2
-  Source Serif 4, Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+dm-sans.woff2
+  DM Sans, Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts).
+  Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+
+dm-serif-display-italic.woff2
+  DM Serif Display, Copyright 2014 The DM Serif Display Project Authors (https://github.com/googlefonts/dm-fonts).
   Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
 
 ibm-plex-mono.woff2
