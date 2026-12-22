@@ -163,8 +163,9 @@
 /* Equal card sizes: every card in a row (and in the phone carousel) is as tall as the tallest, with the stack
    and "Read more" pinned to the bottom so they line up. While a card is open, cards size to their content again,
    otherwise the open card's neighbour would stretch into a tall empty space. */
-.main-container .projects-container .projects-grid { align-items: stretch; grid-auto-rows: 1fr; }
-.main-container .projects-container .projects-grid:has(.project.is-open) { align-items: start; grid-auto-rows: auto; }
+/* Equal card heights come from --pj-h (measured in Project.tsx), so the layout never changes when a card opens. */
+.main-container .projects-container .projects-grid { align-items: start; grid-auto-rows: auto; }
+.main-container .projects-grid .project-featured-shell { min-height: var(--pj-h, 0px); }
 .main-container .projects-grid > .project { display: flex; flex-direction: column; }
 .main-container .projects-grid .project-featured-shell { flex: 1 1 auto; display: flex; flex-direction: column; }
 

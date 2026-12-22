@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MenuIcon, ThemeIcon } from "./icons";
-import { goTo } from "../data/site";
+import { goTo, scrollToTop } from "../data/site";
 import "../assets/styles/nav.scss";
 
 const SPY_IDS = ["home", "projects", "activity", "expertise", "history", "languages", "certifications", "programming-languages", "contact"];
@@ -30,17 +30,32 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
   }, []);
 
   // Scroll-spy via IntersectionObserver (no layout reads while scrolling): the section crossing a thin band at 40% of the viewport is "current".
+  // During a menu jump the clicked item is highlighted at once and the spy waits, so the highlight doesn't run through every section passed.
   useEffect(() => {
+    let jumping = false;
+    let seen = "";
     const els = SPY_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).pop();
-        if (hit) setCurrent(hit.target.id);
+        if (hit) { seen = hit.target.id; if (!jumping) setCurrent(seen); }
       },
       { rootMargin: "-40% 0px -59.5% 0px" }
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const onJump = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; active: boolean }>).detail;
+      jumping = d.active;
+      if (d.active && SPY_IDS.includes(d.id)) setCurrent(d.id);
+      else if (!d.active) {
+        // Re-read where we actually are once the scroll has stopped.
+        const mid = window.innerHeight * 0.4;
+        const here = els.find((el) => { const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+        setCurrent(here ? here.id : seen || d.id);
+      }
+    };
+    window.addEventListener("nav-jump", onJump);
+    return () => { io.disconnect(); window.removeEventListener("nav-jump", onJump); };
   }, []);
 
   // Drawer: lock page scroll, trap focus, close on Escape, restore focus to the hamburger.
@@ -78,7 +93,7 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
           <button ref={burgerRef} className="nav-menu-btn" aria-label={fr ? "Ouvrir le menu" : "Open menu"} aria-expanded={open} aria-controls="nav-drawer" onClick={() => setOpen(true)}>
             <MenuIcon />
           </button>
-          <button className="nav-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Zineddine Bouhadjira">
+          <button className="nav-brand" onClick={() => { scrollToTop(); }} aria-label="Zineddine Bouhadjira">
             <span className="nav-brand-name">Zineddine Bouhadjira</span>
           </button>
           <div className="nav-links">

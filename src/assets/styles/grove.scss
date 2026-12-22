@@ -225,3 +225,56 @@
   .main-container .lm-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); div:nth-child(3) { border-left: 0; } div:nth-child(n+3) { border-top: 1px solid var(--line); } }
   .main-container .lm-skeleton { min-height: 470px; }
 }
+
+/* ---------- Interaction polish: motion and press feedback only (colours, fonts and layout untouched) ---------- */
+html { -webkit-tap-highlight-color: transparent; }
+.navigation-bar .nav-link, .navigation-bar .nav-btn, .navigation-bar .nav-icon-btn, .nav-brand,
+.main-container .pj-filters button, .main-container .jr-filters button, .main-container .project-more,
+.main-container .project-action, .main-container .hero-links a, .main-container .hero-count,
+.main-container .certification-button, .main-container .contact-form .MuiButton-root, .ft button, .ft a,
+.nav-drawer-item, .nav-drawer-chip {
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease,
+    text-decoration-color 0.18s ease, opacity 0.18s ease, transform 0.14s cubic-bezier(0.22, 0.8, 0.24, 1) !important;
+}
+.navigation-bar .nav-btn:active, .navigation-bar .nav-icon-btn:active, .main-container .pj-filters button:active,
+.main-container .jr-filters button:active, .main-container .hero-links a:active, .main-container .hero-count:active,
+.main-container .certification-button:active, .main-container .contact-form .MuiButton-root:active, .nav-drawer-chip:active {
+  transform: scale(0.97);
+}
+.main-container .project-more:active, .main-container .project-action:active, .navigation-bar .nav-link:active { opacity: 0.7; }
+/* Covers and titles of the project cards: a gentle response under the pointer. */
+@media (hover: hover) {
+  .main-container .project-image-button :is(canvas, img) { transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.24, 1); }
+  .main-container .project-image-button:hover :is(canvas, img) { transform: scale(1.015); }
+}
+.main-container .project-image-button { overflow: hidden; }
+.main-container .project-image-button:active :is(canvas, img) { transform: scale(0.995); }
+
+/* ---------- Scroll reveals: each section rises softly into place the first time it comes into view ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .main-container .lazy-section .reveal {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .main-container .lazy-section .reveal.is-in { opacity: 1; transform: none; }
+  /* Cards follow one after another. */
+  .main-container .reveal :is(.projects-grid > .project, .certifications-grid > .certification-card) {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .main-container .reveal.is-in :is(.projects-grid > .project, .certifications-grid > .certification-card) { opacity: 1; transform: none; }
+  @for $i from 1 through 8 {
+    .main-container .reveal.is-in :is(.projects-grid > .project, .certifications-grid > .certification-card):nth-child(#{$i}) {
+      transition-delay: #{0.08 + ($i - 1) * 0.07}s;
+    }
+  }
+}
+.main-container .project-more { display: inline-grid; justify-items: end; }
+.main-container .project-more > span { grid-area: 1 / 1; text-decoration: inherit; }
+.main-container .project-more > span[aria-hidden='true'] { visibility: hidden; }
+/* The title's bottom margin differs open (2px) vs closed: move it on the same curve as the description so the card
+   grows and shrinks in one continuous motion (no 17px jump when closing). */
+.main-container .project-featured-title { transition: margin-bottom 0.36s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.main-container .project-featured.pj-snap .project-featured-title { transition: none; }

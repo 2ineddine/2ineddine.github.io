@@ -109,23 +109,32 @@
 }
 
 // Collapsed state: zero footprint, so the card outline hugs image + title exactly
+// Height animates through a 0fr -> 1fr grid row: exact height, any text length, no clipping.
 .project-details {
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   margin-top: 0;
   padding-top: 0;
-  overflow: hidden;
   opacity: 0;
-  transform: translateY(-8px);
-  transition: max-height 0.35s ease, opacity 0.25s ease, transform 0.25s ease, margin-top 0.35s ease;
+  visibility: hidden;   // links inside can't be tabbed to while closed
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.2s ease, margin-top 0.36s cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s linear 0.36s;
 }
+.project-details-inner { min-height: 0; overflow: hidden; }
+.project-details-inner > :first-child { transform: translateY(-6px); transition: transform 0.36s cubic-bezier(0.22, 0.8, 0.24, 1); }
 
 // Expanded state: card grows to reveal the description and actions
 .project-featured.is-open .project-details {
-  max-height: 560px;
+  grid-template-rows: 1fr;
   opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
   margin-top: 16px;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.28s ease 0.06s, margin-top 0.36s cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s;
 }
+.project-featured.is-open .project-details-inner > :first-child { transform: none; }
+
+// The project being closed because another one was opened: closes at once (never two open at the same time).
+.project-featured.pj-snap .project-details,
+.project-featured.pj-snap .project-details-inner > :first-child { transition: none !important; }
 
 .project-featured.is-open .project-featured-title {
   margin-bottom: 2px;
@@ -219,7 +228,6 @@
   }
 
   .project-featured.is-open .project-details {
-    max-height: 760px; // long French descriptions on narrow phones
     margin-top: 18px;
   }
 }

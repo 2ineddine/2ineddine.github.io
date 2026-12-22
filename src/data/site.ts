@@ -39,35 +39,67 @@ export const SECTIONS: { id: string; en: string; fr: string }[] = [
   { id: "contact", en: "Contact", fr: "Contact" },
 ];
 
-const scrollIdle = (quiet = 160, cap = 3500) =>
-  new Promise<void>((resolve) => {
-    let t = 0, capT = 0;
-    const done = () => { window.removeEventListener("scroll", onScroll); window.clearTimeout(t); window.clearTimeout(capT); resolve(); };
-    const onScroll = () => { window.clearTimeout(t); t = window.setTimeout(done, quiet); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    t = window.setTimeout(done, quiet + 140); // nothing to scroll? don't wait
-    capT = window.setTimeout(done, cap);
-  });
+/* ---------- Smooth scrolling (one engine for the whole site) ----------
+ * The browser's own smooth scroll takes up to ~2.5 s over a long page and can't be steered. This one:
+ * eases in and out over 0.4–0.75 s whatever the distance, follows its target if the layout shifts while it
+ * runs (lazy sections, images), stops the moment the visitor scrolls by hand, and is instant with
+ * "reduce motion". Listeners can follow it through the "nav-jump" event (the menu uses it to stop flickering). */
+let jumpId = 0;
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+const headerPad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+const jumpTo = (y: number) => {
+  const html = document.documentElement;
+  const prev = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";   // the stylesheet's scroll-behavior: smooth would fight each frame
+  window.scrollTo(0, y);
+  html.style.scrollBehavior = prev;
+};
 
-/**
- * Smooth-scroll to an element, then re-aim if late layout changes (data arriving, images loading…)
- * moved it while we were scrolling — so every jump lands exactly on its target.
- */
-export async function scrollToId(id: string): Promise<void> {
-  const target = () => document.getElementById(id);
-  target()?.scrollIntoView({ behavior: "smooth" });
-  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  for (let i = 0; i < 4; i++) {
-    await scrollIdle();
-    const el = target();
-    if (!el) return;
-    const off = el.getBoundingClientRect().top - pad;
-    const atTop = window.scrollY <= 1;
-    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    if (Math.abs(off) <= 6 || (off < 0 && atTop) || (off > 0 && atBottom)) return;
-    el.scrollIntoView({ behavior: "smooth" });
-  }
+/** Smoothly scroll so that dest() (re-read every frame) is reached. Resolves when done or cancelled. */
+export function smoothScroll(dest: () => number, target = ""): Promise<void> {
+  const id = ++jumpId;
+  const clamp = (y: number) => Math.max(0, Math.min(maxScroll(), y));
+  const start = window.scrollY;
+  const dist = Math.abs(clamp(dest()) - start);
+  window.dispatchEvent(new CustomEvent("nav-jump", { detail: { id: target, active: true } }));
+  const finish = () => {
+    ["wheel", "touchstart", "keydown"].forEach((t) => window.removeEventListener(t, cancel));
+    if (id === jumpId) window.dispatchEvent(new CustomEvent("nav-jump", { detail: { id: target, active: false } }));
+  };
+  let cancelled = false;
+  const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
+  const cancel = (e: Event) => { if (e.type !== "keydown" || SCROLL_KEYS.includes((e as KeyboardEvent).key)) cancelled = true; };
+  ["wheel", "touchstart", "keydown"].forEach((t) => window.addEventListener(t, cancel, { passive: true }));
+  if (dist < 2 || reduceMotion()) { jumpTo(clamp(dest())); finish(); return Promise.resolve(); }
+  const duration = Math.min(750, Math.max(400, 280 + dist * 0.1));
+  const t0 = performance.now();
+  return new Promise((resolve) => {
+    const step = (now: number) => {
+      if (cancelled || id !== jumpId) { finish(); resolve(); return; }
+      const t = Math.min(1, (now - t0) / duration);
+      jumpTo(start + (clamp(dest()) - start) * ease(t));
+      if (t < 1) requestAnimationFrame(step); else { finish(); resolve(); }
+    };
+    requestAnimationFrame(step);
+  });
 }
+
+/** Scroll an element to just under the fixed header (or to the very top for "home"), landing exactly on it. */
+export async function scrollToId(id: string): Promise<void> {
+  const el = () => document.getElementById(id);
+  if (!el()) return;
+  const dest = () => (id === "home" ? 0 : (el()?.getBoundingClientRect().top || 0) + window.scrollY - headerPad());
+  await smoothScroll(dest, id);
+  // Late layout changes (a lazy section finishing above) can still move it after we land: re-aim once.
+  await new Promise((r) => setTimeout(r, 180));
+  const off = Math.abs(Math.max(0, Math.min(maxScroll(), dest())) - window.scrollY);
+  if (off > 4) await smoothScroll(dest, id);
+}
+
+/** Smooth scroll back to the top of the page. */
+export const scrollToTop = () => smoothScroll(() => 0, "home");
 
 /** Jump to a section. Lazy sections above it are mounted first so the target is where it will stay. */
 export async function goTo(id: string): Promise<void> {

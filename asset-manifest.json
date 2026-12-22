@@ -1,9 +1,9 @@
 {
   "files": {
-    "main.css": "/static/css/main.a7993edd.css",
-    "main.js": "/static/js/main.a7cc893f.js",
-    "static/js/174.1ce1f9eb.chunk.js": "/static/js/174.1ce1f9eb.chunk.js",
-    "static/js/288.6bf02c3d.chunk.js": "/static/js/288.6bf02c3d.chunk.js",
+    "main.css": "/static/css/main.4f0fae31.css",
+    "main.js": "/static/js/main.1dce4a37.js",
+    "static/js/174.008fe1b7.chunk.js": "/static/js/174.008fe1b7.chunk.js",
+    "static/js/288.d6adb500.chunk.js": "/static/js/288.d6adb500.chunk.js",
     "static/js/257.4041fdfd.chunk.js": "/static/js/257.4041fdfd.chunk.js",
     "static/js/549.f570b6ad.chunk.js": "/static/js/549.f570b6ad.chunk.js",
     "static/js/269.8ca31728.chunk.js": "/static/js/269.8ca31728.chunk.js",
@@ -46,7 +46,7 @@
     "static/media/coursera-logo.webp": "/static/media/coursera-logo.0e60da2d1636617d4e83.webp"
   },
   "entrypoints": [
-    "static/css/main.a7993edd.css",
-    "static/js/main.a7cc893f.js"
+    "static/css/main.4f0fae31.css",
+    "static/js/main.1dce4a37.js"
   ]
 }
