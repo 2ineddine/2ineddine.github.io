@@ -1,6 +1,10 @@
 /* GitHub activity: key figures, contribution calendar, last 30 days (GithubActivity.tsx) */
-.gh-card.is-loading { min-height: 640px; } /* reserve the loaded height so data arriving never shifts the page */
-@media (max-width: 760px) { .gh-card.is-loading { min-height: 760px; } }
+/* Reserve the loaded card's height (measured at each width) so data arriving never shifts the page. */
+.gh-card.is-loading { min-height: clamp(511px, calc(511px + (100vw - 761px) * 0.1), 559px); }
+@media (max-width: 760px) { .gh-card.is-loading { min-height: 601px; } }
+@media (max-width: 720px) { .gh-card.is-loading { min-height: 623px; } }
+@media (max-width: 640px) { .gh-card.is-loading { min-height: 698px; } }
+@media (max-width: 340px) { .gh-card.is-loading { min-height: 741px; } }
 .gh-card { position: relative; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 22px 24px 24px; }
 .gh-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; font-family: var(--font-mono); }
 .gh-user { font-size: .86rem; font-weight: 500; color: var(--text); text-decoration: none; }

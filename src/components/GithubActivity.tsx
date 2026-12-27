@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GITHUB, GITHUB_USER } from "../data/site";
 import "../assets/styles/GithubActivity.scss";
 
@@ -14,8 +14,22 @@ const writeCache = (p: Payload) => { try { localStorage.setItem(CACHE_KEY, JSON.
 
 // Dates are plain YYYY-MM-DD; parse as UTC so the weekday never shifts with the visitor's timezone.
 const utc = (d: string) => new Date(`${d}T00:00:00Z`);
-const fmtDay = (d: string, lang: string) => utc(d).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const fmtMonth = (d: string, lang: string) => utc(d).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { month: "short", timeZone: "UTC" });
+// One formatter per language and kind, built once: toLocaleDateString builds a new one on every call, which made
+// rendering the 371 day cells slow.
+const fmts = new Map<string, Intl.DateTimeFormat>();
+const fmt = (kind: "day" | "month", lang: string) => {
+  const key = kind + lang;
+  let f = fmts.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", kind === "day"
+      ? { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+      : { month: "short", timeZone: "UTC" });
+    fmts.set(key, f);
+  }
+  return f;
+};
+const fmtDay = (d: string, lang: string) => fmt("day", lang).format(utc(d));
+const fmtMonth = (d: string, lang: string) => fmt("month", lang).format(utc(d));
 
 function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
   const fr = language === "fr";
@@ -94,13 +108,31 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
   const last30 = data ? data.days.slice(-30) : [];
   const max30 = Math.max(1, ...last30.map((x) => x.count));
 
-  const showTip = (e: React.PointerEvent | React.FocusEvent, day: Day) => {
+  const showTip = useCallback((e: React.PointerEvent | React.FocusEvent, day: Day) => {
     const r = box.current?.getBoundingClientRect();
     const t = (e.currentTarget as HTMLElement).getBoundingClientRect();
     // keep the tooltip (about 180 px wide) inside the card on narrow screens
     if (r) setTip({ x: Math.min(Math.max(t.left - r.left + t.width / 2, 92), r.width - 92), y: t.top - r.top, day });
-  };
-  const label = (day: Day) => `${day.count} ${day.count === 1 ? (fr ? "contribution" : "contribution") : fr ? "contributions" : "contributions"} · ${fmtDay(day.date, language)}`;
+  }, []);
+  const hideTip = useCallback(() => setTip(null), []);
+  const label = useCallback((day: Day) => `${day.count} ${day.count === 1 ? (fr ? "contribution" : "contribution") : fr ? "contributions" : "contributions"} · ${fmtDay(day.date, language)}`, [fr, language]);
+
+  // The 371 day cells are built once per data/language: hovering (which shows the tooltip) no longer rebuilds them.
+  const cells = useMemo(() => weeks.map((col, ci) =>
+    col.map((day, ri) =>
+      day ? (
+        <button
+          key={day.date}
+          className={`gh-cell l${day.level}`}
+          style={{ gridColumn: ci + 2, gridRow: ri + 1 }}
+          aria-label={label(day)}
+          onPointerEnter={(e) => showTip(e, day)}
+          onFocus={(e) => showTip(e, day)}
+          onBlur={hideTip}
+        />
+      ) : null
+    )
+  ), [weeks, label, showTip, hideTip]);
 
   return (
     <section className="gh">
@@ -136,21 +168,7 @@ function GithubActivity({ language = "en" }: { language?: "en" | "fr" }) {
                 </div>
                 <div className="gh-grid" role="img" aria-label={fr ? "Calendrier des contributions GitHub" : "GitHub contributions calendar"}>
                   {(fr ? ["", "lun", "", "mer", "", "ven", ""] : ["", "Mon", "", "Wed", "", "Fri", ""]).map((l, ri) => <span key={ri} className="gh-wd" style={{ gridColumn: 1, gridRow: ri + 1 }}>{l}</span>)}
-                  {weeks.map((col, ci) =>
-                    col.map((day, ri) =>
-                      day ? (
-                        <button
-                          key={day.date}
-                          className={`gh-cell l${day.level}`}
-                          style={{ gridColumn: ci + 2, gridRow: ri + 1 }}
-                          aria-label={label(day)}
-                          onPointerEnter={(e) => showTip(e, day)}
-                          onFocus={(e) => showTip(e, day)}
-                          onBlur={() => setTip(null)}
-                        />
-                      ) : null
-                    )
-                  )}
+                  {cells}
                 </div>
               </div>
             </div>

@@ -1,7 +1,9 @@
 
 /* ---- Global baseline (was provided by MUI <CssBaseline/>; the layout relies on these exact values) ---- */
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; box-sizing: border-box; -webkit-text-size-adjust: 100%; }
-*, *::before, *::after { box-sizing: inherit; }
+/* border-box set directly, not "inherit": an explicitly inherited box-sizing makes the browser restyle every child whenever its
+   parent's style changes (and skip its style cache), which made each frame of the moving skill graphs ~35x more expensive. */
+*, *::before, *::after { box-sizing: border-box; }
 strong, b { font-weight: 700; }
 body { margin: 0; color: rgba(0, 0, 0, 0.87); font-weight: 400; font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em; background-color: #fff; }
 

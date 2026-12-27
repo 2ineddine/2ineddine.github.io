@@ -278,3 +278,16 @@ html { -webkit-tap-highlight-color: transparent; }
    grows and shrinks in one continuous motion (no 17px jump when closing). */
 .main-container .project-featured-title { transition: margin-bottom 0.36s cubic-bezier(0.22, 0.8, 0.24, 1); }
 .main-container .project-featured.pj-snap .project-featured-title { transition: none; }
+
+/* ---------- Performance (no visual change) ---------- */
+/* Probability bars: a full-width bar slides in its track (transform) instead of changing width, so the browser
+   animates it on the compositor with no layout work. Same look: the track clips it and keeps the rounded ends. */
+.main-container .lm-bar { overflow: hidden; }
+.main-container .lm-bar i { width: 100%; will-change: transform; transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .main-container .lm-bar i { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.08s !important; }
+  .main-container .lm-guess li.hit .lm-bar i { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s 0.2s !important; }
+}
+/* The demo keeps generating all the time; while it is off screen the browser skips drawing it (it shows the latest
+   state as soon as it comes back into view). */
+.main-container .lm { content-visibility: auto; contain-intrinsic-size: auto 470px; }

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { isJumping } from "../data/site";
 
 /**
  * Project covers drawn on a canvas. Each one is a small scene of what the project takes in and what it gives back:
@@ -43,6 +44,22 @@ function mix(a: string, b: string, t: number) {
 const FAM = { serif: "'DM Sans', system-ui, sans-serif", mono: "'IBM Plex Mono', ui-monospace, monospace" };
 const ITALIC = "'DM Serif Display', Georgia, serif";
 type Fam = keyof typeof FAM;
+
+/* A canvas does not make the browser download a web font: a cover drawn before its fonts arrive keeps the fallback
+ * font. So the fonts the covers use are requested explicitly, and covers drawn without them are redrawn once in. */
+const COVER_FONTS = ["400 10px 'IBM Plex Mono'", "400 10px 'DM Sans'", "600 10px 'DM Sans'", "italic 400 10px 'DM Serif Display'"];
+type FontSet = { load: (f: string) => Promise<unknown>; check: (f: string) => boolean };
+const fontSet = () => (typeof document !== "undefined" ? (document as unknown as { fonts?: FontSet }).fonts : undefined);
+let coverFontsReq: Promise<unknown> | null = null;
+function coverFontsLoaded(): boolean {
+  const fs = fontSet();
+  try { return !fs || COVER_FONTS.every((f) => fs.check(f)); } catch { return true; }
+}
+function loadCoverFonts(): Promise<unknown> {
+  const fs = fontSet();
+  if (!coverFontsReq) coverFontsReq = fs ? Promise.all(COVER_FONTS.map((f) => fs.load(f))).catch(() => {}) : Promise.resolve();
+  return coverFontsReq;
+}
 function font(g: CanvasRenderingContext2D, px: number, fam: Fam = "mono", weight = 400, italic = false) {
   g.font = italic ? `italic 400 ${px * 1.08}px ${ITALIC}` : `${weight} ${px}px ${FAM[fam]}`;
 }
@@ -823,6 +840,68 @@ const DRAW: Record<string, Draw> = {
   },
 };
 
+/* ---------- Paint scheduler ----------
+ * Each cover takes ~5–10 ms to draw (much more on a slow phone). Several covers reaching the screen in the same
+ * frame (e.g. a menu jump passing the projects) used to be drawn together: a visible freeze. Now:
+ *  - covers near the screen (now, not when they were queued) are drawn first, one per frame;
+ *  - the others are drawn in the browser's idle time after load, one per idle slot, so they are usually ready
+ *    before anyone scrolls to them;
+ *  - nothing is drawn while a menu jump is running (the "nav-jump" event from data/site.ts). */
+type Job = { el: HTMLElement; run: () => void; near: () => boolean };
+const jobs = new Set<Job>();
+let frameQueued = false;
+let idleQueued = false;
+type IdleWin = Window & { requestIdleCallback?: (cb: (d: { timeRemaining: () => number }) => void, o?: { timeout: number }) => number };
+
+function nearest(nearOnly: boolean): Job | null {
+  let best: Job | null = null, bestD = Infinity;
+  const vh = window.innerHeight;
+  jobs.forEach((j) => {
+    if (nearOnly && !j.near()) return;
+    const r = j.el.getBoundingClientRect();
+    const d = r.bottom < 0 ? -r.bottom : r.top > vh ? r.top - vh : 0;
+    if (d < bestD) { bestD = d; best = j; }
+  });
+  return best;
+}
+function runOne(nearOnly: boolean): boolean {
+  const j = nearest(nearOnly);
+  if (!j) return false;
+  jobs.delete(j);
+  j.run();
+  return true;
+}
+function pump() {
+  if (typeof window === "undefined") return;
+  if (!frameQueued && Array.from(jobs).some((j) => j.near())) {
+    frameQueued = true;
+    requestAnimationFrame(() => {
+      frameQueued = false;
+      if (!isJumping()) runOne(true);
+      if (!isJumping()) pump();
+    });
+  }
+  if (!idleQueued && jobs.size) {
+    idleQueued = true;
+    const w = window as IdleWin;
+    const idle = (cb: (d: { timeRemaining: () => number }) => void) =>
+      w.requestIdleCallback ? w.requestIdleCallback(cb, { timeout: 4000 }) : window.setTimeout(() => cb({ timeRemaining: () => 8 }), 200);
+    idle((d) => {
+      idleQueued = false;
+      if (!isJumping() && d.timeRemaining() > 6) runOne(false);
+      pump();
+    });
+  }
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("nav-jump", (e) => { if (!(e as CustomEvent<{ active: boolean }>).detail?.active) pump(); });
+}
+function schedule(job: Job) {
+  jobs.forEach((j) => { if (j.el === job.el) jobs.delete(j); });
+  jobs.add(job);
+  pump();
+}
+
 export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -830,11 +909,11 @@ export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
     const cv = ref.current;
     const draw = DRAW[id];
     if (!cv || !draw) return;
-    // Drawn only once the cover is near the screen (13 covers painted at once was a 200 ms freeze on phones),
-    // then again only when its size, the theme or the fonts change.
-    let seen = false, lastW = 0, lastH = 0;
+    // Drawn through the scheduler above (never several covers in one frame), then again only when its size,
+    // the theme or the fonts change.
+    let near = false, lastW = 0, lastH = 0;
+    const request = (force = false) => schedule({ el: cv, near: () => near, run: () => paint(force) });
     const paint = (force = false) => {
-      if (!seen) return;
       const W = cv.clientWidth, H = cv.clientHeight;
       if (!W || !H || (!force && W === lastW && H === lastH)) return;
       lastW = W; lastH = H;
@@ -852,18 +931,19 @@ export default function ProjectCover({ id, alt }: { id: string; alt: string }) {
       draw(g, W, H, pal, rng(id.length * 7919 + 13));
     };
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      seen = true; io.disconnect(); paint();
+      near = e.isIntersecting;
+      if (near) { if (!lastW) request(); else pump(); }   // about to be seen: anything pending for it goes to the front
     }, { rootMargin: "400px" });
     io.observe(cv);
-    const ro = new ResizeObserver(() => paint());
+    request();   // background (idle-time) drawing until it gets near the screen
+    // New size, or shown again after being hidden by a filter while its turn came: (re)draw.
+    const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if (w && h && (w !== lastW || h !== lastH)) request(); });
     ro.observe(cv);
-    const mo = new MutationObserver(() => paint(true));
+    const mo = new MutationObserver(() => request(true));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    // repaint once the fonts have loaded, so labels use them (only if they arrived after the first paint)
-    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
-    if (fonts && fonts.status !== "loaded") fonts.ready.then(() => paint(true)).catch(() => {});
-    return () => { io.disconnect(); ro.disconnect(); mo.disconnect(); };
+    // fonts not all in yet: fetch them, and redraw once they are if this cover was already drawn with the fallback
+    if (!coverFontsLoaded()) loadCoverFonts().then(() => { if (lastW) request(true); });
+    return () => { io.disconnect(); ro.disconnect(); mo.disconnect(); jobs.forEach((j) => { if (j.el === cv) jobs.delete(j); }); };
   }, [id]);
 
   return <canvas ref={ref} className="project-cover" role="img" aria-label={alt} />;

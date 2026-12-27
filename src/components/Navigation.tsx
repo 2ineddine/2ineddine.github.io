@@ -21,12 +21,19 @@ function Navigation({ parentToChild, modeChange, language = "en", onLanguageChan
   const drawerRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Frosted bar once the page has scrolled past the bar height. Passive listener; state only changes when crossing the threshold.
+  // Frosted bar once the page has scrolled past the bar height. Watched with a 1px marker 56px down the page and an
+  // IntersectionObserver: no scroll listener (reading scrollY on every scroll event makes the browser bring styles
+  // and layout up to date in the middle of each frame).
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 56);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // Reuse the marker if the prerendered HTML already contains one.
+    const mark = document.getElementById("nav-mark") || document.createElement("div");
+    mark.id = "nav-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.style.cssText = "position:absolute;top:56px;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden";
+    if (!mark.isConnected) document.body.prepend(mark);
+    const io = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(mark);
+    return () => { io.disconnect(); mark.remove(); };
   }, []);
 
   // Scroll-spy via IntersectionObserver (no layout reads while scrolling): the section crossing a thin band at 40% of the viewport is "current".

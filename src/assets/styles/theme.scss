@@ -29,7 +29,7 @@
   --page-bg: #f6f6f1;
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+html { scroll-padding-top: 90px; }   // smooth scrolling is done in JS (data/site.ts smoothScroll)
 body { background: #050505; font-size: 1.05rem !important; font-weight: 400; }
 ::selection { background: var(--yellow); color: var(--on-accent); }
 

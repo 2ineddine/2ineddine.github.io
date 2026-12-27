@@ -232,7 +232,7 @@ export default function LMLab({ language = "en" }: { language?: Lang }) {
               return (
                 <li key={i} className={`${hit ? "hit" : ""}${g ? "" : " empty"}`}>
                   <span className="lm-word">{g && tail && glues(g.t) && <i>{tail}</i>}{g ? show(g.t).trim() || "␣" : ""}</span>
-                  <span className="lm-bar"><i style={{ width: g ? `${Math.min(100, g.p * 100)}%` : 0 }} /></span>
+                  <span className="lm-bar"><i style={{ transform: `translateX(${g ? Math.min(100, g.p * 100) - 100 : -100}%)` }} /></span>
                   <span className="lm-p">{g ? `${pct(g.p)}%` : ""}</span>
                 </li>
               );

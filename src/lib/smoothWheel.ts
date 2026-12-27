@@ -6,7 +6,7 @@
  * keep it: Ctrl+wheel zoom, horizontal scrolling, and any inner element that can scroll itself.
  * Programmatic jumps (menu links) stop the glide via the "nav-jump" event from data/site.ts.
  */
-const TAU = 95;   // ms: how quickly the page catches up with the wheel (higher = floatier)
+const TAU = 70;   // ms: how quickly the page catches up with the wheel (higher = floatier; 70 = smooth but responsive)
 
 export function initSmoothWheel(): () => void {
   if (typeof window === "undefined") return () => {};
@@ -23,12 +23,7 @@ export function initSmoothWheel(): () => void {
   let expected = 0;   // where the page should be after our last move
 
   const maxScroll = () => html.scrollHeight - window.innerHeight;
-  const set = (y: number) => {
-    const prev = html.style.scrollBehavior;
-    html.style.scrollBehavior = "auto";
-    window.scrollTo(0, y);
-    html.style.scrollBehavior = prev;
-  };
+  const set = (y: number) => window.scrollTo(0, y);   // instant: the stylesheet has no scroll-behavior: smooth
   const stop = () => { running = false; cancelAnimationFrame(frame); };
 
   const step = (now: number) => {

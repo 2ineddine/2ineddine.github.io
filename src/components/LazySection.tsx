@@ -1,6 +1,6 @@
 import React, { ComponentType, useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
-import { registerSection } from "../lazy/registry";
+import { registerSection, whenNotJumping } from "../lazy/registry";
 
 type Lang = "en" | "fr";
 
@@ -34,12 +34,13 @@ export default function LazySection({ id, loader, language, minHeight, minHeight
     return started.current;
   }, [loader]);
 
-  useEffect(() => registerSection({ id, el: () => wrap.current, ensure, mounted: () => mounted.current, idle: idleMount }), [id, ensure, idleMount]);
+  useEffect(() => registerSection({ id, el: () => wrap.current, ensure, mounted: () => mounted.current, idle: idleMount, prefetch: loader }), [id, ensure, idleMount, loader]);
 
   useEffect(() => {
     if (mounted.current || !wrap.current) return;
     let near = false, ready = false;
-    const tryMount = () => { if (near && ready) ensure(); };
+    // Mounted because it came near the screen: never in the middle of a menu jump (see lazy/registry.ts).
+    const tryMount = () => { if (near && ready) whenNotJumping(() => { if (near) ensure(); }); };
     const markReady = () => { ready = true; tryMount(); };
     const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; tryMount(); }, { rootMargin: "900px 0px" });
     io.observe(wrap.current);

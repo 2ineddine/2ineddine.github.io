@@ -7,6 +7,10 @@ import { EMAIL, FORM_TO, TRACK_URL } from '../data/site';
 import TextField from '@mui/material/TextField';
 import { trackEvent } from '../lib/tracking';
 
+// MUI's autofill-detection keyframes are declared once in Contact.scss instead of being injected by each field: every
+// injected copy made the browser restyle the whole page at the moment the form mounted (a visible stall on the way here).
+const FIELD_INPUT = { disableInjectingGlobalStyles: true };
+
 function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
   const isFrench = language === 'fr';
 
@@ -140,6 +144,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
               <TextField
                 required
                 name="name"
+                InputProps={FIELD_INPUT}
                 id="outlined-required"
                 label={copy.name}
                 placeholder={copy.namePlaceholder}
@@ -153,6 +158,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
               <TextField
                 required
                 name="email"
+                InputProps={FIELD_INPUT}
                 id="outlined-required"
                 label={copy.email}
                 placeholder={copy.emailPlaceholder}
@@ -167,6 +173,7 @@ function Contact({ language = 'en' }: { language?: 'en' | 'fr' }) {
             <TextField
               required
               name="message"
+              InputProps={FIELD_INPUT}
               id="outlined-multiline-static"
               label={copy.message}
               placeholder={copy.messagePlaceholder}

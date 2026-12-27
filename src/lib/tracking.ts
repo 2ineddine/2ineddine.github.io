@@ -325,7 +325,7 @@ export function initTracking() {
     const a = el?.closest?.("a[href]") as HTMLAnchorElement | null;
     if (a && a.hostname && a.hostname !== window.location.hostname) pushUnique(links, a.href.replace(/^https?:\/\/(www\.)?/, ""));
     else if (a?.href.startsWith("mailto:")) pushUnique(links, "email");
-    if (el?.closest?.(".project-image-button, .project-featured-title-button")) {
+    if (el?.closest?.(".project-image-button, .project-featured-title-button, .project-more")) {
       pushUnique(projects, (el.closest("article[id^='project-']")?.id || "").replace(/^project-/, ""));
     }
   }, { capture: true, passive: true });

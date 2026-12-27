@@ -12,7 +12,25 @@ export type SectionEntry = {
   mounted: () => boolean;
   /** false = only mount on demand (near viewport / explicit jump), never in the background idle pass */
   idle?: boolean;
+  /** download + evaluate the section's code without mounting it (used in idle time for idle:false sections) */
+  prefetch?: () => Promise<unknown>;
 };
+
+/* While a menu jump is running (the "nav-jump" event from data/site.ts), sections that would mount only because
+ * they came near the screen wait for it to finish: mounting one mid-jump (e.g. the contact form, passed on the way
+ * to "Programming") is a long freeze. Sections the jump itself needs are mounted by mountUpTo, unaffected. */
+let jumping = false;
+const afterJump = new Set<() => void>();
+if (typeof window !== "undefined") {
+  window.addEventListener("nav-jump", (e) => {
+    jumping = !!(e as CustomEvent<{ active: boolean }>).detail?.active;
+    if (!jumping) { const fns = Array.from(afterJump); afterJump.clear(); fns.forEach((fn) => fn()); }
+  });
+}
+/** Run fn now, or once the current menu jump has finished. */
+export function whenNotJumping(fn: () => void): void {
+  if (jumping) afterJump.add(fn); else fn();
+}
 
 const entries = new Map<string, SectionEntry>();
 
@@ -38,8 +56,19 @@ export async function mountUpTo(id?: string): Promise<void> {
     return !el || el === target || !!(el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   if (!need.length) return;
-  await Promise.all(need.map((e) => e.ensure()));
-  await nextFrames(2); // let React commit and the browser lay the sections out
+  // Download every chunk at once, but mount the sections one per frame, in page order: mounting them all in the same
+  // task is one long freeze in the middle of the scroll; one at a time, the scroll keeps moving between them. The
+  // first one waits a frame too, so the page starts moving the instant the link is pressed.
+  need.forEach((e) => { e.prefetch?.().catch(() => {}); });
+  const before = (a: SectionEntry, b: SectionEntry) => {
+    const x = a.el(), y = b.el();
+    return x && y ? (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0;
+  };
+  for (const e of need.sort(before)) {
+    await nextFrames(1);
+    await e.ensure();
+  }
+  await nextFrames(2); // let React commit the last one and the browser lay it out
 }
 
 /**
@@ -53,11 +82,14 @@ export function mountRemainingWhenIdle(delayMs = 6000): () => void {
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 2500 }); else window.setTimeout(fn, 250);
   };
+  const prefetched = new Set<SectionEntry>();
   const next = () => {
     if (cancelled) return;
     const pending = Array.from(entries.values()).find((e) => !e.mounted() && e.idle !== false);
-    if (!pending) return;
-    pending.ensure().then(() => idle(next));
+    if (pending) { pending.ensure().then(() => idle(next)); return; }
+    // Then prepare the code of on-demand sections (not mounted), so mounting them later is quick.
+    const heavy = Array.from(entries.values()).find((e) => !e.mounted() && e.idle === false && e.prefetch && !prefetched.has(e));
+    if (heavy) { prefetched.add(heavy); heavy.prefetch!().catch(() => {}).then(() => idle(next)); }
   };
   timer = window.setTimeout(() => idle(next), delayMs);
   return () => { cancelled = true; window.clearTimeout(timer); };

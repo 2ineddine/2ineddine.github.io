@@ -65,7 +65,7 @@ function App() {
     const toggleMode = useCallback(() => setMode((m) => (m === 'dark' ? 'light' : 'dark')), []);
 
     useEffect(() => { window.scrollTo({top: 0, left: 0, behavior: 'smooth'}); }, []);
-    useEffect(() => mountRemainingWhenIdle(6000), []);
+    useEffect(() => mountRemainingWhenIdle(3500), []);
     useEffect(() => initTracking(), []);
     useEffect(() => initSmoothWheel(), []);
 

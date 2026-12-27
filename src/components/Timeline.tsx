@@ -80,10 +80,14 @@ function Timeline({ language = "en" }: { language?: "en" | "fr" }) {
     const el = listRef.current;
     if (!el) return;
     let raf = 0, visible = false;
+    // The progress is set on the spine bar itself (the only thing that uses it): a custom property set on the whole
+    // list would make the browser restyle every card on every frame of a scroll.
+    const bar = el.querySelector<HTMLElement>(".jr-spine i");
     const update = () => {
       raf = 0;
+      if (bar && bar.offsetParent === null) return;   // spine hidden by the current layout: nothing reads --p
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--p", String(Math.max(0, Math.min(1, (window.innerHeight * 0.55 - r.top) / r.height))));
+      (bar || el).style.setProperty("--p", String(Math.max(0, Math.min(1, (window.innerHeight * 0.55 - r.top) / r.height))));
     };
     const onScroll = () => { if (visible && !raf) raf = requestAnimationFrame(update); };
     const vis = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) onScroll(); }, { rootMargin: "300px 0px" });

@@ -1,3 +1,7 @@
+/* MUI's autofill-detection keyframes (the fields in Contact.tsx use disableInjectingGlobalStyles). */
+@keyframes mui-auto-fill { from { display: block; } }
+@keyframes mui-auto-fill-cancel { from { display: block; } }
+
 .contact_wrapper svg {
   font-size: 1em;
   vertical-align: middle;

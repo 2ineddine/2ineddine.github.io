@@ -32,12 +32,7 @@ function Project({ language = 'en' }: { language?: 'en' | 'fr' }) {
         const el = document.getElementById(`project-${a.id}`);
         if (!el) return;
         const shift = el.getBoundingClientRect().top - a.top;
-        if (Math.abs(shift) > 1) {
-            const html = document.documentElement, prev = html.style.scrollBehavior;
-            html.style.scrollBehavior = 'auto';
-            window.scrollBy(0, shift);
-            html.style.scrollBehavior = prev;
-        }
+        if (Math.abs(shift) > 1) window.scrollBy(0, shift);   // instant (no scroll-behavior: smooth in the stylesheet)
         // Once it has opened, bring the description into view if it ends below the screen (without hiding the card top).
         const t = window.setTimeout(() => {
             const r = el.getBoundingClientRect();

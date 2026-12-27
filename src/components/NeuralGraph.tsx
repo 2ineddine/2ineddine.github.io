@@ -1,5 +1,6 @@
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import "../assets/styles/NeuralGraph.scss";
+import { isScrolling, onScrollStop } from "../lib/scrolling";
 
 export type GNode = {
   id: string;
@@ -25,7 +26,13 @@ interface Props {
 type Sim = {
   id: string; x: number; y: number; vx: number; vy: number;
   hub: boolean; r: number; padX: number; ax: number; ay: number; pinned: boolean;
+  /** position last written to the DOM (the canvas links are drawn from it, so links and nodes always agree) */
+  wx?: number; wy?: number;
 };
+
+// A node's DOM position is only rewritten once it has drifted this far: at rest nodes drift ~0.15 px per frame,
+// so most frames touch no element at all (each write costs a style recalculation). Invisible at this size.
+const MOVE_EPS = 0.4;
 
 type Api = {
   startDrag: (id: string) => void;
@@ -194,31 +201,37 @@ export default function NeuralGraph({
 
     const draw = () => {
       const { active: act, focus: foc } = live.current;
+      sims.forEach((s) => {
+        if (s.wx !== undefined && s.wy !== undefined && Math.abs(s.x - s.wx) < MOVE_EPS && Math.abs(s.y - s.wy) < MOVE_EPS) return;
+        const el = els.current[s.id];
+        if (!el) return;
+        s.wx = s.x; s.wy = s.y;
+        el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -${s.r}px)`;
+      });
       ctx.clearRect(0, 0, W, H);
       L.forEach((l) => {
         const touches = !!foc && (l.a.id === foc || l.b.id === foc);
         const lit = !!act && act.has(l.a.id) && act.has(l.b.id);
         ctx.beginPath();
-        ctx.moveTo(l.a.x, l.a.y); ctx.lineTo(l.b.x, l.b.y);
+        ctx.moveTo(l.a.wx ?? l.a.x, l.a.wy ?? l.a.y); ctx.lineTo(l.b.wx ?? l.b.x, l.b.wy ?? l.b.y);
         if (touches) { ctx.strokeStyle = col(l.color); ctx.globalAlpha = 0.95; ctx.lineWidth = 1.8; }
         else if (act) { ctx.strokeStyle = `rgba(${textRGB},1)`; ctx.globalAlpha = lit ? 0.22 : 0.05; ctx.lineWidth = 1; }
         else { ctx.strokeStyle = `rgba(${textRGB},1)`; ctx.globalAlpha = 0.2; ctx.lineWidth = 1; }
         ctx.stroke();
       });
       ctx.globalAlpha = 1;
-      sims.forEach((s) => {
-        const el = els.current[s.id];
-        if (el) el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -${s.r}px)`;
-      });
     };
 
     const loop = (now: number) => {
       raf = 0;
       if (!visible || document.hidden) return;
+      // Rest while the page scrolls (unless a node is being dragged): every frame goes to the scroll. Resumed by onScrollStop.
+      if (isScrolling() && !dragging) return;
       frame++;
       if (frame % 90 === 0) readTheme();
       step(now - t0);
-      draw();
+      // Ambient drift (nobody pointing or dragging) is drawn every other frame; interaction gets every frame.
+      if (reduced || pointer || dragging || frame % 2 === 0) draw();
       if (!reduced || dragging) raf = requestAnimationFrame(loop);
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
@@ -241,11 +254,13 @@ export default function NeuralGraph({
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       cv.style.display = visible ? "" : "none";
+      wrapEl.classList.toggle("is-live", visible);   // nodes get their own layers only while the graph is on screen
       if (visible) { resize(); kick(); }
     }, { threshold: 0, rootMargin: "120px 0px" });
     io.observe(wrapEl);
     const onVis = () => kick();
     document.addEventListener("visibilitychange", onVis);
+    const offStop = onScrollStop(kick);
 
     api.current = {
       startDrag: (id) => { const s = byId.get(id); if (s) { s.pinned = true; dragging = true; kick(); } },
@@ -255,7 +270,7 @@ export default function NeuralGraph({
     };
     kick();
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); offStop();
       document.removeEventListener("visibilitychange", onVis); api.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
